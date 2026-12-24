@@ -1,17 +1,6 @@
-import { error, redirect } from '@sveltejs/kit';
-import { ApiError } from '#lib/server/api.ts';
-import { serverProblem } from '#lib/server/messages.ts';
-import { getProfile, logout } from '#lib/server/session.ts';
-import type { Actions, PageServerLoad } from './$types';
-
-export const load: PageServerLoad = async (event) => {
-	try {
-		return { profile: await getProfile(event) };
-	} catch (err) {
-		if (err instanceof ApiError) error(503, serverProblem(err));
-		throw err;
-	}
-};
+import { redirect } from '@sveltejs/kit';
+import { logout } from '#lib/server/session.ts';
+import type { Actions } from './$types';
 
 export const actions = {
 	keluar: async (event) => {

@@ -118,17 +118,31 @@ export async function userApi<T>(
 }
 
 /**
- * Profil pengguna yang login. Panggilan pertama memastikan session masih diterima backend;
+ * Memanggil `/user/me`. Panggilan pertama memastikan session masih diterima backend;
  * jangan dihapus sebelum ada kesepakatan baru dengan tim backend tentang `/user/me`.
  */
-export async function getProfile(
-	event: Pick<RequestEvent, 'locals' | 'cookies'>
+async function profileApi(
+	event: Pick<RequestEvent, 'locals' | 'cookies'>,
+	options: Pick<ApiOptions, 'method' | 'body'> = {}
 ): Promise<Profile> {
 	await userApi(event, '/periods');
 	return userApi<Profile>(event, '/user/me', {
+		...options,
 		headers: { 'X-User-ID': event.locals.session!.userId }
 	});
 }
+
+export const getProfile = (event: Pick<RequestEvent, 'locals' | 'cookies'>) => profileApi(event);
+
+export type ProfileChanges = Record<
+	'full_name' | 'email' | 'gender' | 'birthday' | 'phone_number' | 'address',
+	string
+>;
+
+export const updateProfile = (
+	event: Pick<RequestEvent, 'locals' | 'cookies'>,
+	changes: ProfileChanges
+) => profileApi(event, { method: 'PATCH', body: changes });
 
 export async function logout(event: Pick<RequestEvent, 'locals' | 'cookies'>): Promise<void> {
 	const refreshToken = event.cookies.get(REFRESH_COOKIE);

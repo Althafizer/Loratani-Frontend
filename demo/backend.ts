@@ -177,6 +177,19 @@ function createHandlers(): [method: string, path: RegExp, handler: Handler][] {
 				return { ...user, password: undefined };
 			}
 		],
+		[
+			'PATCH',
+			/^\/user\/me$/,
+			({ request, body }) => {
+				const user = findUser(String(request.headers['x-user-id']));
+				// Backend asli juga menjawab 500 tanpa kode khusus untuk email yang sudah dipakai.
+				if (db.users.some((item) => item !== user && item.email === body.email)) {
+					throw new Failure(500, 'Internal database error', 'INTERNAL_ERROR');
+				}
+				Object.assign(user, body, { updated_at: now() });
+				return { ...user, password: undefined };
+			}
+		],
 
 		[
 			'GET',

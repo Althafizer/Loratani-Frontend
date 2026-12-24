@@ -32,6 +32,14 @@
 			<span class="font-semibold">{title}</span>
 			<span class="text-sm text-muted">{detail}</span>
 		{/snippet}
+		<li class="border-b border-divider">
+			<a
+				href={resolve('/(app)/akun/ubah')}
+				class="flex min-h-16 flex-col justify-center py-2 text-ink no-underline"
+			>
+				{@render row('Ubah profil', 'Nama, email, nomor HP, dan alamat')}
+			</a>
+		</li>
 		{#each ['Ubah kata sandi', 'Bantuan'] as title (title)}
 			<li class="border-b border-divider">
 				<button
