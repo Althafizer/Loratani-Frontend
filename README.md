@@ -1,56 +1,61 @@
-# sv
+# Loratani Frontend
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Aplikasi web Loratani untuk petani padi: mencatat kondisi zona tanam dan menerima rekomendasi AI.
+Dibuat dengan SvelteKit 3, Svelte 5, TypeScript, dan Tailwind CSS 4.
 
-## Creating a project
-
-If you're seeing this, you've probably already done this step. Congrats!
-
-```sh
-# create a new project
-npx sv create my-app
-```
-
-To recreate this project with the same configuration:
+## Menjalankan
 
 ```sh
-# recreate this project
-npx sv@1.7.1 create --template minimal --types ts --add tailwindcss="plugins:none" prettier eslint sveltekit-adapter="adapter:auto" ai-tools="ide:claude-code+delivery:plugin+optInSkills:none" --install npm loratani
-```
-
-## Adding features
-
-Add features to your project with `sv add`:
-
-```sh
-npx sv add
-```
-
-For example, to add Tailwind CSS:
-
-```sh
-npx sv add tailwindcss
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
+npm install
+cp .env.example .env
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
 ```
 
-## Building
+| Variabel           | Default                                  | Keterangan                                         |
+| ------------------ | ---------------------------------------- | -------------------------------------------------- |
+| `LORATANI_API_URL` | `https://loratani-api.teknohole.com/api` | Alamat backend. Lokal: `http://localhost:8000/api` |
 
-To create a production version of your app:
+Dengan nilai default, akun dan data yang dibuat saat pengembangan masuk ke server online.
+
+## Mode demo
 
 ```sh
+npm install
+npm run demo
+```
+
+Menjalankan aplikasi dengan data contoh, tanpa backend, database, `.env`, atau internet (kecuali citra peta). Data ada di memori dan kembali ke awal setiap dijalankan. Hentikan `npm run dev` dulu, karena Vite hanya mengizinkan satu dev server per folder.
+
+| Akun                  | Kata sandi  | Isi                                                 |
+| --------------------- | ----------- | --------------------------------------------------- |
+| `petani@contoh.id`    | `demo12345` | Dua musim, lima zona, riwayat ukur, dan rekomendasi |
+| `moderator@contoh.id` | `demo12345` | Panel admin dengan hak terbatas                     |
+| `admin@contoh.id`     | `demo12345` | Panel admin                                         |
+
+Rekomendasi bertanda "(contoh)" adalah teks tetap, bukan hasil AI. Datanya ada di `demo/data.ts`, dan tiruan backend di `demo/backend.ts`. Saat endpoint backend berubah, tiruannya perlu ikut diubah.
+
+## Pemeriksaan
+
+```sh
+npm run check
+npm run lint
 npm run build
 ```
 
-You can preview the production build with `npm run preview`.
+## Cara kerja
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+Browser tidak memanggil backend secara langsung:
+
+```text
+Browser -> server SvelteKit -> backend Loratani -> service AI
+```
+
+- Token login disimpan di cookie `httpOnly`. `src/hooks.server.ts` memeriksa dan memperbaruinya di setiap request.
+- `src/lib/server/api.ts` memanggil backend. `src/lib/server/session.ts` mengurus session dan panggilan sebagai user.
+- Halaman di `src/routes/(app)` dan `src/routes/(admin)` wajib login. Halaman di `src/routes/(auth)` hanya untuk yang belum login.
+- Peta batas zona memakai Leaflet dan citra satelit Esri World Imagery (`src/lib/components/ZoneMap.svelte`). Luas dihitung ulang di server dari titik batasnya.
+- Setelah catatan kondisi disimpan, server meminta rekomendasi ke AI. Backend tidak menyimpan status permintaan itu, jadi waktunya diingat di cookie (`src/lib/server/ai.ts`) dan halaman memuat ulang data sampai hasilnya ada. Lewat 3 menit dianggap gagal dan bisa dicoba lagi.
+- Tanda "Sudah dilakukan" dan "Tidak relevan" disimpan di browser (`src/lib/marks.svelte.ts`) sampai backend menyediakan tempatnya.
+- Data tanah diketik petani. Bentuknya ada di `Soil` (`src/lib/types.ts`), yang nanti bisa diisi sensor.
+- Panel admin ada di `/admin`, untuk peran admin dan moderator. Baru mengurus akun.
+- Umur tanaman (HST) dihitung dari tanggal tanam musim sampai hari ini di WIB, dan berhenti di tanggal panen zona.

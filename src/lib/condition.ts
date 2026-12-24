@@ -1,0 +1,104 @@
+import type { Condition, Phase, Recommendation, Soil, Symptom } from './types.ts';
+import { daysBetween } from './date.ts';
+
+export const PHASES: Record<Phase, string> = {
+	vegetatif: 'Vegetatif',
+	generatif: 'Generatif',
+	pemasakan: 'Pemasakan'
+};
+
+export const SYMPTOMS: Record<Symptom, string> = {
+	daun_tua_menguning: 'Daun tua menguning',
+	bercak_coklat: 'Bercak cokelat',
+	daun_jingga_kemerahan: 'Daun jingga/kemerahan',
+	ujung_daun_kering: 'Ujung daun kering',
+	tidak_ada_gejala: 'Tidak ada gejala'
+};
+
+/** Skala Bagan Warna Daun dengan warna dari desain. */
+export const LEAF_COLORS = [
+	{ scale: 2, hex: '#C2CF5A' },
+	{ scale: 3, hex: '#93B43F' },
+	{ scale: 4, hex: '#5F8F32' },
+	{ scale: 5, hex: '#3A6626' }
+];
+
+export const leafScale = (hex: string) =>
+	LEAF_COLORS.find((color) => color.hex === hex.toUpperCase())?.scale;
+
+interface SoilField {
+	key: keyof Soil;
+	label: string;
+	unit: string;
+	min: number;
+	max: number;
+}
+
+/** Batas pH dan kelembapan sama dengan backend; sisanya hanya untuk menangkap salah ketik. */
+export const SOIL_FIELDS: SoilField[] = [
+	{ key: 'ph', label: 'pH tanah', unit: '', min: 0, max: 14 },
+	{ key: 'humidity', label: 'Kelembapan', unit: '%', min: 0, max: 100 },
+	{ key: 'temperature', label: 'Suhu tanah', unit: '°C', min: 0, max: 60 },
+	{ key: 'nitrogen', label: 'Nitrogen', unit: 'mg/kg', min: 0, max: 10_000 },
+	{ key: 'fosfor', label: 'Fosfor', unit: 'mg/kg', min: 0, max: 10_000 },
+	{ key: 'kalium', label: 'Kalium', unit: 'mg/kg', min: 0, max: 10_000 }
+];
+
+/** Satu-satunya rentang ideal yang sudah disepakati di desain. */
+export const PH_IDEAL = { min: 5.5, max: 7 };
+
+export function phStatus(ph: number): { ok: boolean; label: string } {
+	if (ph < PH_IDEAL.min) return { ok: false, label: 'Terlalu asam' };
+	if (ph > PH_IDEAL.max) return { ok: false, label: 'Terlalu basa' };
+	return { ok: true, label: 'Baik' };
+}
+
+/** Pengukuran selama ini atau lebih dianggap perlu diulang. */
+export const STALE_DAYS = 4;
+
+export function ageLabel(date: string, today: string): string {
+	const days = daysBetween(date, today);
+	return days <= 0 ? 'Hari ini' : days === 1 ? 'Kemarin' : `${days} hari lalu`;
+}
+
+/**
+ * Perkiraan fase dari tanggal panen. Pada padi, fase generatif sekitar 35 hari dan pemasakan
+ * sekitar 30 hari untuk semua varietas (IRRI); yang berbeda adalah lama fase vegetatif.
+ */
+export function expectedPhase(date: string, harvest: string): Phase {
+	const left = daysBetween(date, harvest);
+	return left <= 30 ? 'pemasakan' : left <= 65 ? 'generatif' : 'vegetatif';
+}
+
+export function formatNumber(value: number): string {
+	return value.toLocaleString('id-ID', { maximumFractionDigits: 2 });
+}
+
+/** Rekomendasi yang dibuat setelah catatan terakhir diubah, dari yang pertama dibuat AI. */
+export function freshRecommendations(condition: Condition): Recommendation[] {
+	const since = Date.parse(condition.updated_at);
+	return condition.recommendations
+		.filter(({ created_at }) => Date.parse(created_at) >= since)
+		.sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
+}
+
+/** Catatan terbaru yang sudah punya rekomendasi; rekomendasi catatan lain dianggap diganti. */
+export function advisedCondition<T extends Condition>(newestFirst: T[]): T | undefined {
+	return newestFirst.find((condition) => freshRecommendations(condition).length > 0);
+}
+
+/** Satu nilai per hari (median), dari tanggal terlama. */
+export function dailySeries(conditions: Condition[], key: keyof Soil) {
+	const byDate = new Map<string, number[]>();
+	for (const condition of conditions) {
+		const values = byDate.get(condition.input_date) ?? [];
+		byDate.set(condition.input_date, [...values, condition[key]]);
+	}
+	return [...byDate]
+		.map(([date, values]) => {
+			const sorted = values.toSorted((a, b) => a - b);
+			const middle = sorted.length / 2;
+			return { date, value: (sorted[Math.ceil(middle) - 1] + sorted[Math.floor(middle)]) / 2 };
+		})
+		.sort((a, b) => a.date.localeCompare(b.date));
+}
