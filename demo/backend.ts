@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { createServer, type IncomingMessage } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { Condition, Period, Zone } from '../src/lib/types.ts';
-import { sampleAdvice, seed, type Account } from './data.ts';
+import { REGIONS, sampleAdvice, seed, type Account } from './data.ts';
 
 /**
  * Tiruan backend Loratani untuk `npm run demo`. Datanya di memori dan isian tidak diperiksa
@@ -23,6 +23,7 @@ class Failure extends Error {
 
 interface Call {
 	params: string[];
+	query: URLSearchParams;
 	body: Record<string, unknown>;
 	request: IncomingMessage;
 }
@@ -169,24 +170,17 @@ function createHandlers(): [method: string, path: RegExp, handler: Handler][] {
 		],
 		['POST', /^\/auth\/refresh$/, ({ body }) => login(userOf(body.refresh_token as string))],
 		['POST', /^\/auth\/logout$/, () => null],
-		[
-			'GET',
-			/^\/user\/me$/,
-			({ request }) => {
-				const user = findUser(String(request.headers['x-user-id']));
-				return { ...user, password: undefined };
-			}
-		],
+		['GET', /^\/user\/me$/, (call) => ({ ...caller(call), password: undefined })],
 		[
 			'PATCH',
 			/^\/user\/me$/,
-			({ request, body }) => {
-				const user = findUser(String(request.headers['x-user-id']));
+			(call) => {
+				const user = caller(call);
 				// Backend asli juga menjawab 500 tanpa kode khusus untuk email yang sudah dipakai.
-				if (db.users.some((item) => item !== user && item.email === body.email)) {
+				if (db.users.some((item) => item !== user && item.email === call.body.email)) {
 					throw new Failure(500, 'Internal database error', 'INTERNAL_ERROR');
 				}
-				Object.assign(user, body, { updated_at: now() });
+				Object.assign(user, call.body, { updated_at: now() });
 				return { ...user, password: undefined };
 			}
 		],
@@ -397,6 +391,20 @@ function createHandlers(): [method: string, path: RegExp, handler: Handler][] {
 				}, ADVICE_DELAY_MS).unref();
 				return null;
 			}
+		],
+		[
+			'GET',
+			/^\/regional\/(provinces|regencies|districts|villages)$/,
+			(call) => {
+				caller(call);
+				const { params, query } = call;
+				const parent = query.get('provinsi') ?? query.get('kota') ?? query.get('kecamatan') ?? '';
+				const page = Number(query.get('page') ?? 1);
+				const size = Number(query.get('per_page') ?? 20);
+				return REGIONS.filter(({ list, kode }) => list === params[0] && kode.startsWith(parent))
+					.slice((page - 1) * size, page * size)
+					.map(({ kode, nama }) => ({ kode, nama }));
+			}
 		]
 	];
 }
@@ -412,12 +420,13 @@ export async function startBackend(): Promise<string> {
 	const handlers = createHandlers();
 
 	async function answer(request: IncomingMessage) {
-		const path = new URL(request.url ?? '/', 'http://demo').pathname.replace(/^\/api/, '');
+		const url = new URL(request.url ?? '/', 'http://demo');
+		const path = url.pathname.replace(/^\/api/, '');
 		for (const [method, pattern, handler] of handlers) {
 			const match = method === request.method && pattern.exec(path);
 			if (!match) continue;
 			const params = match.slice(1).map(decodeURIComponent);
-			return handler({ params, body: await readBody(request), request });
+			return handler({ params, query: url.searchParams, body: await readBody(request), request });
 		}
 		throw new Failure(404, `Backend demo belum punya ${request.method} ${path}`);
 	}

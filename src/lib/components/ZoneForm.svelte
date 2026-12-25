@@ -1,17 +1,20 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import type { RegionNames } from '#lib/region.ts';
 	import type { Point, Zone } from '#lib/types.ts';
 	import Field from './Field.svelte';
 	import Form from './Form.svelte';
+	import RegionFields from './RegionFields.svelte';
 	import ZoneMap from './ZoneMap.svelte';
 
-	type Values = Pick<Zone, 'name' | 'variety'> & { description: string | null };
+	type Values = Pick<Zone, 'name' | 'variety'> & RegionNames & { description: string | null };
 	let {
 		values,
 		initialPoints = [],
 		errors,
 		others,
 		harvested = false,
+		regionRequired = true,
 		submit,
 		...rest
 	}: {
@@ -20,6 +23,7 @@
 		errors?: Partial<Record<keyof Values | 'points', string>>;
 		others: { name: string; points: Point[] }[];
 		harvested?: boolean;
+		regionRequired?: boolean;
 		submit: string;
 		action?: string;
 		done: string;
@@ -48,7 +52,7 @@
 		/>
 		{#if harvested}
 			<p class="text-[15px] text-muted">
-				Zona ini sudah dipanen, jadi varietas dan batasnya tidak bisa diubah lagi.
+				Zona ini sudah dipanen, jadi varietas, lokasi, dan batasnya tidak bisa diubah lagi.
 			</p>
 		{:else}
 			<Field
@@ -69,6 +73,7 @@
 			value={values?.description ?? ''}
 		/>
 		{#if !harvested}
+			<RegionFields {values} {errors} required={regionRequired} />
 			<fieldset aria-describedby={pointsError ? 'points-error' : undefined}>
 				<legend class="mb-2 font-semibold">Batas zona</legend>
 				<ZoneMap

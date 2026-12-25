@@ -39,9 +39,9 @@ export const SOIL_FIELDS: SoilField[] = [
 	{ key: 'ph', label: 'pH tanah', unit: '', min: 0, max: 14 },
 	{ key: 'humidity', label: 'Kelembapan', unit: '%', min: 0, max: 100 },
 	{ key: 'temperature', label: 'Suhu tanah', unit: '°C', min: 0, max: 60 },
-	{ key: 'nitrogen', label: 'Nitrogen', unit: 'mg/kg', min: 0, max: 10_000 },
-	{ key: 'fosfor', label: 'Fosfor', unit: 'mg/kg', min: 0, max: 10_000 },
-	{ key: 'kalium', label: 'Kalium', unit: 'mg/kg', min: 0, max: 10_000 }
+	{ key: 'nitrogen', label: 'Nitrogen', unit: 'ppm', min: 0, max: 10_000 },
+	{ key: 'fosfor', label: 'Fosfor', unit: 'ppm', min: 0, max: 10_000 },
+	{ key: 'kalium', label: 'Kalium', unit: 'ppm', min: 0, max: 10_000 }
 ];
 
 /** Satu-satunya rentang ideal yang sudah disepakati di desain. */

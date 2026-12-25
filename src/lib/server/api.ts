@@ -26,12 +26,11 @@ export interface ApiOptions {
 	method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
 	body?: unknown;
 	token?: string;
-	headers?: Record<string, string>;
 }
 
 /** Memanggil backend dan mengembalikan isi `data`. Semua kegagalan menjadi `ApiError`. */
 export async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
-	const headers: Record<string, string> = { accept: 'application/json', ...options.headers };
+	const headers: Record<string, string> = { accept: 'application/json' };
 	if (options.token) headers.authorization = `Bearer ${options.token}`;
 	if (options.body !== undefined) headers['content-type'] = 'application/json';
 
