@@ -44,6 +44,11 @@ export interface Zone {
 	wide_m2: number;
 	geojson_data: Polygon;
 	variety: string;
+	/** Nama wilayah; kosong untuk zona yang dibuat sebelum lokasi diminta. */
+	provinsi: string;
+	kabupaten: string;
+	kecamatan: string;
+	desa: string;
 	harvest_date: string | null;
 }
 

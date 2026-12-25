@@ -106,7 +106,7 @@
 					</div>
 				{/each}
 			</dl>
-			<p class="pt-3 pb-2 text-[15px] text-muted">Hara NPK, mg/kg</p>
+			<p class="pt-3 pb-2 text-[15px] text-muted">Hara NPK, ppm</p>
 			<dl class="grid grid-cols-3 gap-2">
 				{#each [['N', latest.nitrogen], ['P', latest.fosfor], ['K', latest.kalium]] as const as [name, value] (name)}
 					<div class="rounded-xl bg-canvas p-2.5 text-center">

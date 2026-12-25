@@ -54,6 +54,7 @@ Browser -> server SvelteKit -> backend Loratani -> service AI
 - `src/lib/server/api.ts` memanggil backend. `src/lib/server/session.ts` mengurus session dan panggilan sebagai user.
 - Halaman di `src/routes/(app)` dan `src/routes/(admin)` wajib login. Halaman di `src/routes/(auth)` hanya untuk yang belum login.
 - Peta batas zona memakai Leaflet dan citra satelit Esri World Imagery (`src/lib/components/ZoneMap.svelte`). Luas dihitung ulang di server dari titik batasnya.
+- Lokasi zona dipilih dari daftar wilayah milik backend (`/regional/*`, lewat `src/routes/(app)/wilayah`). Yang disimpan hanya namanya, dan backend meneruskannya ke AI. Bila daftarnya gagal dimuat, lokasi bisa diketik.
 - Setelah catatan kondisi disimpan, server meminta rekomendasi ke AI. Backend tidak menyimpan status permintaan itu, jadi waktunya diingat di cookie (`src/lib/server/ai.ts`) dan halaman memuat ulang data sampai hasilnya ada. Lewat 3 menit dianggap gagal dan bisa dicoba lagi.
 - Tanda "Sudah dilakukan" dan "Tidak relevan" disimpan di browser (`src/lib/marks.svelte.ts`) sampai backend menyediakan tempatnya.
 - Data tanah diketik petani. Bentuknya ada di `Soil` (`src/lib/types.ts`), yang nanti bisa diisi sensor.

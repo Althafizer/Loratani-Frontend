@@ -28,6 +28,7 @@
 		initialPoints={form?.points ?? cornersOf(zone.geojson_data)}
 		errors={form?.errors}
 		others={data.others}
+		regionRequired={data.regionRequired}
 		harvested={zone.harvest_date !== null}
 		submit="Simpan perubahan"
 		done="Perubahan zona disimpan"

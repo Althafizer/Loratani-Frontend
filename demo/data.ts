@@ -66,6 +66,46 @@ export function sampleAdvice(condition: Pick<Condition, 'ph' | 'leaf_condition'>
 	return items;
 }
 
+/** Beberapa wilayah contoh saja. Kodenya buatan, bukan kode resmi. */
+const REGION_TREE: Record<string, Record<string, Record<string, string[]>>> = {
+	'Jawa Barat': {
+		'Kabupaten Subang': {
+			Binong: ['Binong', 'Citrajaya', 'Kihiyang'],
+			Pagaden: ['Gunungsari', 'Pagaden']
+		},
+		'Kabupaten Bogor': { Cibinong: ['Pabuaran', 'Pondok Rajeg'] }
+	},
+	'Jawa Tengah': { 'Kabupaten Demak': { Demak: ['Bintoro', 'Kalikondang'] } }
+};
+
+/** Bentuk datar seperti jawaban `/regional/*`: kode anak diawali kode induknya. */
+export const REGIONS: { list: string; kode: string; nama: string }[] = [];
+const twoDigits = (index: number) => String(index + 1).padStart(2, '0');
+Object.entries(REGION_TREE).forEach(([province, regencies], a) => {
+	const provinceCode = twoDigits(a);
+	REGIONS.push({ list: 'provinces', kode: provinceCode, nama: province });
+	Object.entries(regencies).forEach(([regency, districts], b) => {
+		const regencyCode = provinceCode + twoDigits(b);
+		REGIONS.push({ list: 'regencies', kode: regencyCode, nama: regency });
+		Object.entries(districts).forEach(([district, villages], c) => {
+			const districtCode = regencyCode + twoDigits(c);
+			REGIONS.push({ list: 'districts', kode: districtCode, nama: district });
+			villages.forEach((nama, d) => {
+				REGIONS.push({ list: 'villages', kode: `${districtCode}10${twoDigits(d)}`, nama });
+			});
+		});
+	});
+});
+
+const SAMPLE_REGION = {
+	provinsi: 'Jawa Barat',
+	kabupaten: 'Kabupaten Subang',
+	kecamatan: 'Binong',
+	desa: 'Binong'
+};
+/** Zona yang dibuat sebelum lokasi diminta. */
+const NO_REGION = { provinsi: '', kabupaten: '', kecamatan: '', desa: '' };
+
 const X = 107.7524;
 const Y = -6.3554;
 const SIZE = 0.0008;
@@ -101,6 +141,7 @@ export function seed() {
 			wide_m2: 7831,
 			geojson_data: { type: 'Polygon', coordinates: [corners] },
 			variety: 'Inpari 32',
+			...(name === 'Zona D' ? NO_REGION : SAMPLE_REGION),
 			harvest_date
 		};
 		zones.push(created);
