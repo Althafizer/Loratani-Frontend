@@ -1,1 +1,60 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/lexend';
+
+@theme {
+	--font-sans: 'Lexend Variable', system-ui, sans-serif;
+
+	--color-canvas: #f2f4ef;
+	--color-ink: #16241b;
+	--color-muted: #4d5b52;
+	--color-line: #dce2d9;
+	--color-line-strong: #c9d2c6;
+	--color-divider: #e6eae3;
+	--color-forest: #1d3b2a;
+	--color-forest-light: #2c5240;
+	--color-forest-soft: #c9d8ce;
+	--color-sun: #f5b800;
+	--color-danger: #a4161a;
+	--color-danger-ink: #5e0b0e;
+	--color-danger-soft: #ffdad6;
+	--color-selected: #f2f7f3;
+	--color-good: #2e6b31;
+	--color-good-soft: #ddf0de;
+	--color-warn: #8a5300;
+	--color-warn-soft: #ffe9b8;
+}
+
+@layer base {
+	body {
+		@apply bg-canvas text-ink;
+	}
+
+	button:not(:disabled) {
+		cursor: pointer;
+	}
+
+	:focus-visible {
+		outline: 3px solid var(--color-sun);
+		outline-offset: 2px;
+	}
+}
+
+@utility field {
+	@apply h-14 w-full rounded-[14px] border-2 border-line-strong bg-white px-4 text-[17px] font-normal aria-invalid:border-danger;
+}
+
+@utility btn-primary {
+	@apply flex h-[58px] w-full items-center justify-center rounded-[14px] bg-sun text-lg font-bold text-forest disabled:opacity-60;
+}
+
+@utility btn-outline {
+	@apply flex min-h-[52px] w-full items-center justify-center rounded-[14px] border-2 border-forest bg-white px-3 text-center font-semibold text-forest disabled:opacity-60;
+}
+
+@utility btn-danger {
+	@apply flex h-[54px] w-full items-center justify-center rounded-[14px] border-2 border-danger bg-white font-bold text-danger disabled:opacity-60;
+}
+
+@utility card {
+	@apply rounded-[20px] bg-white p-5 shadow-[0_1px_0_var(--color-line)];
+}
