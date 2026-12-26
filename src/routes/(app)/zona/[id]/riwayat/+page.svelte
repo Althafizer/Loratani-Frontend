@@ -3,7 +3,14 @@
 	import LineChart from '#lib/components/LineChart.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
-	import { dailySeries, formatNumber, PH_IDEAL, phStatus, SOIL_FIELDS } from '#lib/condition.ts';
+	import {
+		dailySeries,
+		formatNumber,
+		isMeasured,
+		PH_IDEAL,
+		phStatus,
+		SOIL_FIELDS
+	} from '#lib/condition.ts';
 	import { addDays, formatDate, formatShort } from '#lib/date.ts';
 	import type { Soil } from '#lib/types.ts';
 	import type { PageProps } from './$types';
@@ -94,32 +101,36 @@
 				<div class="flex flex-col gap-5">
 					{#each fields as { key, label, unit } (key)}
 						{@const points = dailySeries(shown, key)}
-						{@const lowest = points.reduce((a, b) => (b.value < a.value ? b : a))}
-						{@const highest = points.reduce((a, b) => (b.value > a.value ? b : a))}
-						<section class="flex flex-col gap-3 card">
-							<h2 class="text-xl font-bold">
-								{key === 'ph' ? 'pH (keasaman tanah)' : label}
-							</h2>
-							<LineChart
-								{points}
-								{from}
-								{to}
-								{label}
-								{unit}
-								ideal={key === 'ph' ? PH_IDEAL : undefined}
-							/>
-							<dl class="grid grid-cols-2 gap-4 border-t border-divider pt-4">
-								{#each [['Paling rendah', lowest], ['Paling tinggi', highest]] as const as [name, point] (name)}
-									<div>
-										<dt>{name}</dt>
-										<dd>
-											<span class="text-2xl font-bold">{formatNumber(point.value)} {unit}</span>
-											<span class="block text-sm text-muted">{formatShort(point.date)}</span>
-										</dd>
-									</div>
-								{/each}
-							</dl>
-						</section>
+						{#if points.length > 0}
+							{@const lowest = points.reduce((a, b) => (b.value < a.value ? b : a))}
+							{@const highest = points.reduce((a, b) => (b.value > a.value ? b : a))}
+							<section class="flex flex-col gap-3 card">
+								<h2 class="text-xl font-bold">
+									{key === 'ph' ? 'pH (keasaman tanah)' : label}
+								</h2>
+								<LineChart
+									{points}
+									{from}
+									{to}
+									{label}
+									{unit}
+									ideal={key === 'ph' ? PH_IDEAL : undefined}
+								/>
+								<dl class="grid grid-cols-2 gap-4 border-t border-divider pt-4">
+									{#each [['Paling rendah', lowest], ['Paling tinggi', highest]] as const as [name, point] (name)}
+										<div>
+											<dt>{name}</dt>
+											<dd>
+												<span class="text-2xl font-bold">{formatNumber(point.value)} {unit}</span>
+												<span class="block text-sm text-muted">{formatShort(point.date)}</span>
+											</dd>
+										</div>
+									{/each}
+								</dl>
+							</section>
+						{:else}
+							<p class="card">{label} tidak diukur di waktu ini.</p>
+						{/if}
 					{/each}
 				</div>
 
@@ -146,7 +157,13 @@
 											metric.keys[0] === 'ph' && !phStatus(condition.ph).ok && 'text-danger'
 										]}
 									>
-										{fields.map(({ key }) => formatNumber(condition[key])).join(' / ')}
+										{fields.some(({ key }) => isMeasured(key, condition))
+											? fields
+													.map(({ key }) =>
+														isMeasured(key, condition) ? formatNumber(condition[key]) : '–'
+													)
+													.join(' / ')
+											: 'Tidak diukur'}
 										{#if metric.keys[0] === 'ph'}
 											<span class="block text-sm font-semibold">
 												{phStatus(condition.ph).label}

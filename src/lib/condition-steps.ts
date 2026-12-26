@@ -57,6 +57,7 @@ export function checkStep(step: number, fields: ConditionFields, limits: Limits)
 		const soil = SOIL_FIELDS.find(({ key }) => key === name);
 		if (soil) {
 			const typed = fields.soil[soil.key].trim();
+			if (soil.optional && !typed) continue;
 			const value = Number(typed.replace(',', '.'));
 			// "1.200" ditolak karena bisa berarti 1,2 atau 1200.
 			if (!/^\d+([.,]\d+)?$/.test(typed) || /^\d+\.\d{3}$/.test(typed))

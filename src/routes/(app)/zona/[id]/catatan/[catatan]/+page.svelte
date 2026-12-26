@@ -15,6 +15,7 @@
 		leafLabel,
 		PHASE_NOTES,
 		PHASES,
+		isMeasured,
 		SOIL_FIELDS,
 		SYMPTOMS
 	} from '#lib/condition.ts';
@@ -65,8 +66,12 @@
 						<dt>{label}</dt>
 						<dd class="flex items-center gap-3 text-lg font-bold">
 							{#if key === 'ph'}<PhBadge ph={condition.ph} />{/if}
-							{formatNumber(condition[key])}
-							{unit}
+							{#if isMeasured(key, condition)}
+								{formatNumber(condition[key])}
+								{unit}
+							{:else}
+								<span class="text-base font-normal text-muted">Tidak diukur</span>
+							{/if}
 						</dd>
 					</div>
 				{/each}

@@ -9,9 +9,10 @@ import {
 	STEPS,
 	type ConditionFields
 } from './condition-steps.ts';
+import { dailySeries, isMeasured, UNMEASURED } from './condition.ts';
 import { readConditionForm } from './server/condition-form.ts';
 import { SEASON, TODAY } from './test-data.ts';
-import type { Point } from './types.ts';
+import type { Condition, Point } from './types.ts';
 
 const corners: Point[] = [
 	[107, -6],
@@ -63,6 +64,12 @@ test('pemeriksaan di layar sama dengan pemeriksaan server', () => {
 			(ph): [Partial<ConditionFields>, number] => [soil(ph), 4]
 		),
 		[soil(' 14 '), -1],
+		[{ soil: { ...good.soil, nitrogen: '', fosfor: ' ', kalium: '' } }, -1],
+		[{ soil: { ...good.soil, nitrogen: 'banyak' } }, 4],
+		[
+			{ soil: { ph: '6', humidity: '', temperature: '', nitrogen: '', fosfor: '', kalium: '' } },
+			-1
+		],
 		[{ point: [109, -5.5] }, 5]
 	];
 	for (const [change, step] of cases) {
@@ -71,6 +78,31 @@ test('pemeriksaan di layar sama dengan pemeriksaan server', () => {
 		assert.equal(firstBadStep(fields, limits), step, JSON.stringify(change));
 		assert.equal(Object.keys(errors).length === 0 ? -1 : stepOf(errors), step);
 	}
+});
+
+test('angka yang dikosongkan tidak pernah tampil sebagai hasil ukur', () => {
+	const data = new FormData();
+	for (const [name, value] of Object.entries({ ...good, soil: '', leaf_condition: '' }))
+		data.set(name, String(value));
+	data.set('leaf_condition', 'tidak_ada_gejala');
+	data.set('point', JSON.stringify(good.point));
+	for (const [name, value] of Object.entries({
+		ph: '6',
+		humidity: '60',
+		temperature: '28',
+		kalium: '92'
+	}))
+		data.set(name, value);
+	const { body } = readConditionForm(data, limits);
+	assert.ok(body);
+	assert.deepEqual([body.nitrogen, body.fosfor, body.kalium], [UNMEASURED, UNMEASURED, 92]);
+	assert.deepEqual([isMeasured('nitrogen', body), isMeasured('kalium', body)], [false, true]);
+	const saved = { ...body, input_date: TODAY } as unknown as Condition;
+	assert.deepEqual(dailySeries([saved], 'nitrogen'), []);
+	assert.equal(dailySeries([saved], 'kalium').length, 1);
+	// pH 0 tetap angka sungguhan; hanya yang lain yang boleh kosong.
+	assert.equal(isMeasured('ph', { ...body, ph: 0 }), true);
+	assert.equal(isMeasured('humidity', { ...body, humidity: UNMEASURED }), false);
 });
 
 test('kesalahan server membuka langkah pertama yang salah', () => {

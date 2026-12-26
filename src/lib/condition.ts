@@ -42,21 +42,33 @@ interface SoilField {
 	unit: string;
 	min: number;
 	max: number;
+	/** Boleh dikosongkan, karena tidak semua alat ukur menunjukkannya. */
+	optional?: true;
 }
 
 /** Batas pH dan kelembapan sama dengan backend; sisanya hanya untuk menangkap salah ketik. */
 export const SOIL_FIELDS: SoilField[] = [
 	{ key: 'ph', label: 'pH tanah', unit: '', min: 0, max: 14 },
-	{ key: 'humidity', label: 'Kelembapan tanah', unit: '%', min: 0, max: 100 },
-	{ key: 'temperature', label: 'Suhu tanah', unit: '°C', min: 0, max: 60 },
-	{ key: 'nitrogen', label: 'Nitrogen', unit: 'ppm', min: 0, max: 10_000 },
-	{ key: 'fosfor', label: 'Fosfor', unit: 'ppm', min: 0, max: 10_000 },
-	{ key: 'kalium', label: 'Kalium', unit: 'ppm', min: 0, max: 10_000 }
+	{ key: 'humidity', label: 'Kelembapan tanah', unit: '%', min: 0, max: 100, optional: true },
+	{ key: 'temperature', label: 'Suhu tanah', unit: '°C', min: 0, max: 60, optional: true },
+	{ key: 'nitrogen', label: 'Nitrogen', unit: 'ppm', min: 0, max: 10_000, optional: true },
+	{ key: 'fosfor', label: 'Fosfor', unit: 'ppm', min: 0, max: 10_000, optional: true },
+	{ key: 'kalium', label: 'Kalium', unit: 'ppm', min: 0, max: 10_000, optional: true }
 ];
 
-/** Backend mewajibkan keenam angkanya, jadi disebut sebelum petani mulai mengisi. */
-export const TOOL_NEEDS =
-	'Siapkan alat ukur tanah yang menunjukkan pH, kelembapan, suhu, nitrogen, fosfor, dan kalium.';
+/**
+ * Angka untuk yang tidak diukur. Layanan AI membuang angka 0 selain pH, jadi tidak sampai dibaca
+ * sebagai tanah yang kering, dingin, atau kurang hara.
+ * shortcut: backend mewajibkan angkanya; ganti menjadi `null` bila backend sudah menerima kosong.
+ */
+export const UNMEASURED = 0;
+
+/** Hanya pH yang selalu diukur. */
+export const isMeasured = (key: keyof Soil, soil: Soil): boolean =>
+	soil[key] !== UNMEASURED || !SOIL_FIELDS.some((field) => field.key === key && field.optional);
+
+/** Angka yang wajib, jadi disebut sebelum petani mulai mengisi. */
+export const TOOL_NEEDS = 'Siapkan alat ukur pH tanah. Angka lain boleh dikosongkan.';
 
 export const CAUTION = 'Untuk takaran pupuk dan kapur (dolomit), tanyakan ke penyuluh pertanian.';
 
@@ -103,10 +115,11 @@ export function advisedCondition<T extends Condition>(newestFirst: T[]): T | und
 	return newestFirst.find((condition) => freshRecommendations(condition).length > 0);
 }
 
-/** Satu nilai per hari (median), dari tanggal terlama. */
+/** Satu nilai per hari (median), dari tanggal terlama. Kosong bila tidak pernah diukur. */
 export function dailySeries(conditions: Condition[], key: keyof Soil) {
 	const byDate = new Map<string, number[]>();
 	for (const condition of conditions) {
+		if (!isMeasured(key, condition)) continue;
 		const values = byDate.get(condition.input_date) ?? [];
 		byDate.set(condition.input_date, [...values, condition[key]]);
 	}

@@ -233,8 +233,8 @@
 {#snippet toolHelp()}
 	{#if stepping}
 		<p>
-			Alat Anda tidak menunjukkan semua angka? Minta bantuan penyuluh. Isian Anda tetap tersimpan
-			selama halaman ini belum ditutup.
+			Belum punya alat ukur pH? Minta bantuan penyuluh. Isian Anda tetap tersimpan selama halaman
+			ini belum ditutup.
 		</p>
 	{/if}
 {/snippet}
@@ -447,7 +447,13 @@
 					{@render question(4, 'Tulis angkanya seperti yang terlihat di alat.')}
 					{#if soilWrong}{@render toolHelp()}{/if}
 					<div class="grid gap-x-10 gap-y-2 sm:grid-cols-2">
-						{#each SOIL_FIELDS as { key, label, unit } (key)}
+						{#each SOIL_FIELDS as { key, label, unit, optional } (key)}
+							{#if key === 'humidity'}
+								<div class="mt-3 border-t border-divider pt-4 sm:col-span-2">
+									<h3 class="font-semibold">Boleh dikosongkan</h3>
+									<p class="text-muted">Isi hanya angka yang ditunjukkan alat Anda.</p>
+								</div>
+							{/if}
 							<div class="flex flex-col gap-1.5">
 								<label class="flex items-center justify-between gap-3">
 									<span class="min-w-0 leading-tight break-words">
@@ -459,8 +465,9 @@
 										inputmode="decimal"
 										enterkeyhint="next"
 										autocomplete="off"
-										required
+										required={!optional}
 										bind:value={fields.soil[key]}
+										oninput={() => (shown = { ...shown, [key]: undefined })}
 										aria-invalid={problems[key] ? true : undefined}
 										aria-describedby={problems[key] && `${key}-error`}
 										class="field w-36 shrink-0 text-xl font-semibold"

@@ -3,7 +3,7 @@
 	import Alert from '#lib/components/Alert.svelte';
 	import ConditionForm from '#lib/components/ConditionForm.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
-	import { SOIL_FIELDS } from '#lib/condition.ts';
+	import { isMeasured, SOIL_FIELDS } from '#lib/condition.ts';
 	import type { ConditionFields } from '#lib/condition-steps.ts';
 	import { formatDate } from '#lib/date.ts';
 	import { cornersOf } from '#lib/geo.ts';
@@ -19,7 +19,10 @@
 		leaf_color: condition.leaf_color.toUpperCase(),
 		leaf_condition: condition.leaf_condition,
 		soil: Object.fromEntries(
-			SOIL_FIELDS.map(({ key }) => [key, String(condition[key]).replace('.', ',')])
+			SOIL_FIELDS.map(({ key }) => [
+				key,
+				isMeasured(key, condition) ? String(condition[key]).replace('.', ',') : ''
+			])
 		) as ConditionFields['soil'],
 		point: [condition.coordinate.lng, condition.coordinate.lat],
 		notes: condition.notes ?? ''

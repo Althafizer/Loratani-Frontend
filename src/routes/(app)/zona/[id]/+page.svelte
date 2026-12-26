@@ -23,6 +23,7 @@
 		PHASE_NOTES,
 		PHASES,
 		phStatus,
+		isMeasured,
 		SOIL_FIELDS,
 		TOOL_NEEDS
 	} from '#lib/condition.ts';
@@ -51,6 +52,11 @@
 	const plot = $derived({ ...data.zone, conditions: data.conditions });
 	const latest = $derived(data.conditions.at(0));
 	const phSeries = $derived(dailySeries(data.conditions, 'ph'));
+	const measured = $derived(SOIL_FIELDS.filter(({ key }) => latest && isMeasured(key, latest)));
+	const nutrients = $derived(measured.filter(({ unit }) => unit === 'ppm'));
+	const climate = $derived(
+		measured.filter(({ key }) => key === 'humidity' || key === 'temperature')
+	);
 	const recordable = $derived(canRecord(plot, data.period, data.today));
 	const id = $derived({ id: plot.id });
 	// svelte-ignore state_referenced_locally
@@ -231,28 +237,32 @@
 					</h3>
 					<PhBoard ph={latest.ph} />
 				</div>
-				<dl class="grid grid-cols-2 gap-x-4 gap-y-5 border-t border-divider pt-5">
-					{#each SOIL_FIELDS.slice(1, 3) as { key, label, unit } (key)}
-						<div class="flex flex-col justify-between">
-							<dt>{label}</dt>
-							<dd class="text-2xl font-bold">{formatNumber(latest[key])} {unit}</dd>
-						</div>
-					{/each}
-				</dl>
-				<div class="flex flex-col gap-2 border-t border-divider pt-5">
-					<h3>Perkiraan hara, zat makanan padi di tanah (ppm)</h3>
-					<dl class="grid grid-cols-3 gap-3">
-						{#each SOIL_FIELDS.slice(3) as { key, label } (key)}
-							<div>
-								<dt class="text-sm text-muted">{label}</dt>
-								<dd class="text-2xl font-bold">{formatNumber(latest[key])}</dd>
+				{#if climate.length > 0}
+					<dl class="grid grid-cols-2 gap-x-4 gap-y-5 border-t border-divider pt-5">
+						{#each climate as { key, label, unit } (key)}
+							<div class="flex flex-col justify-between">
+								<dt>{label}</dt>
+								<dd class="text-2xl font-bold">{formatNumber(latest[key])} {unit}</dd>
 							</div>
 						{/each}
 					</dl>
-					<p class="text-sm text-muted">
-						Hanya perkiraan. Jangan dipakai menentukan takaran pupuk.
-					</p>
-				</div>
+				{/if}
+				{#if nutrients.length > 0}
+					<div class="flex flex-col gap-2 border-t border-divider pt-5">
+						<h3>Perkiraan hara, zat makanan padi di tanah (ppm)</h3>
+						<dl class="grid grid-cols-3 gap-3">
+							{#each nutrients as { key, label } (key)}
+								<div>
+									<dt class="text-sm text-muted">{label}</dt>
+									<dd class="text-2xl font-bold">{formatNumber(latest[key])}</dd>
+								</div>
+							{/each}
+						</dl>
+						<p class="text-sm text-muted">
+							Hanya perkiraan. Jangan dipakai menentukan takaran pupuk.
+						</p>
+					</div>
+				{/if}
 			</section>
 		{/if}
 		<section class="flex flex-col gap-3 card max-md:order-2">

@@ -1,4 +1,4 @@
-import { ageLabel, CAUTION, formatNumber, PH_IDEAL } from './condition.ts';
+import { ageLabel, CAUTION, formatNumber, isMeasured, PH_IDEAL, SOIL_FIELDS } from './condition.ts';
 import { daysBetween, formatDate } from './date.ts';
 import { advisedNow, plotSentence, plotStatus, type Plot } from './plot.ts';
 import { toSpeech } from './speech.ts';
@@ -64,11 +64,16 @@ export function plotMessage({ plot, season, today, advice, note, rain }: Summary
 		lines.push(
 			`Diukur ${formatDate(latest.input_date)}`,
 			'',
-			`pH (keasaman tanah): ${formatNumber(latest.ph)}. Yang baik ${RANGE}.`,
-			`Kelembapan tanah: ${formatNumber(latest.humidity)}%`,
-			`Suhu tanah: ${formatNumber(latest.temperature)}°C`,
-			`Perkiraan hara: nitrogen ${formatNumber(latest.nitrogen)}, fosfor ${formatNumber(latest.fosfor)}, kalium ${formatNumber(latest.kalium)} ppm. Jangan dipakai menentukan takaran pupuk.`
+			`pH (keasaman tanah): ${formatNumber(latest.ph)}. Yang baik ${RANGE}.`
 		);
+		const measured = SOIL_FIELDS.filter(({ key }) => key !== 'ph' && isMeasured(key, latest));
+		for (const { key, label, unit } of measured.filter((field) => field.unit !== 'ppm'))
+			lines.push(`${label}: ${formatNumber(latest[key])}${unit}`);
+		const nutrients = measured.filter(({ unit }) => unit === 'ppm');
+		if (nutrients.length > 0)
+			lines.push(
+				`Perkiraan hara: ${nutrients.map(({ key, label }) => `${label.toLowerCase()} ${formatNumber(latest[key])}`).join(', ')} ppm. Jangan dipakai menentukan takaran pupuk.`
+			);
 	}
 	const days = daysBetween(season.start_date, until);
 	if (days >= 0) lines.push('', `Umur padi: ${days} hari setelah tanam`);
