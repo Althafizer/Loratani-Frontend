@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import Icon from '#lib/components/Icon.svelte';
 	import Logo from '#lib/components/Logo.svelte';
+	import { SAWAH_3D } from '#lib/sawah3d.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -60,6 +61,15 @@
 				</li>
 			{/each}
 		</ul>
+		<!-- Di HP tautannya ada di beranda, supaya menu bawah tetap tiga pilihan. -->
+		<a
+			href={SAWAH_3D}
+			rel="external"
+			class="mt-6 hidden min-h-13 items-center gap-3 rounded-2xl border-2 border-line px-4 py-2 text-base font-medium text-forest hover:border-forest lg:flex"
+		>
+			<Icon name="cube" />
+			<span>Sawah 3D<small class="block text-sm font-normal text-muted">Simulasi alat</small></span>
+		</a>
 	</nav>
 	<div
 		id="isi"

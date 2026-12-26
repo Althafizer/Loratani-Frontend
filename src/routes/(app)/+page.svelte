@@ -18,6 +18,7 @@
 	import type { PlotLook } from '#lib/paddy.ts';
 	import { byRank, farmSentence, plotStatus, taskOf, waitingNote } from '#lib/plot.ts';
 	import { seasonStatus, seasonSummary } from '#lib/season.ts';
+	import { SAWAH_3D } from '#lib/sawah3d.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -220,6 +221,11 @@
 					class="-mx-5 overflow-hidden lg:mx-0 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:rounded-3xl lg:bg-stage lg:pb-4 lg:shadow-card"
 				>
 					<FieldScene {plots} {season} today={data.today} />
+					<div class="px-5 pt-4 lg:px-6">
+						<a href={SAWAH_3D} rel="external" class="btn-outline">
+							<Icon name="cube" />Lihat simulasi sawah 3D
+						</a>
+					</div>
 				</div>
 			</section>
 			{#if growing.length > 0}

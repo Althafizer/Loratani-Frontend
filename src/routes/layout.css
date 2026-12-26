@@ -60,6 +60,9 @@
 	/* Elemen yang difokus dengan papan ketik tidak boleh berhenti di belakang menu bawah. */
 	html {
 		@apply max-lg:scroll-pb-[6.5rem];
+		/* Tempat scrollbar selalu disediakan, supaya lebar isi tidak bergeser saat halamannya memanjang. */
+		scrollbar-gutter: stable;
+		scrollbar-color: var(--color-control) transparent;
 	}
 
 	body {

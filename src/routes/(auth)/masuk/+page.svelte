@@ -5,6 +5,8 @@
 	import Form from '#lib/components/Form.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import PasswordField from '#lib/components/PasswordField.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import { SAWAH_3D } from '#lib/sawah3d.ts';
 	import type { PageProps } from './$types';
 
 	let { form }: PageProps = $props();
@@ -54,6 +56,9 @@
 	<div class="mt-6 flex flex-col gap-3 border-t border-line pt-6">
 		<p>Belum punya akun?</p>
 		<a href={resolve('/(auth)/daftar')} class="btn-outline">Buat akun baru</a>
+		<a href={SAWAH_3D} rel="external" class="btn-outline">
+			<Icon name="cube" />Lihat simulasi sawah 3D
+		</a>
 		<p class="text-muted">Lupa kata sandi? Hubungi tim Loratani.</p>
 	</div>
 </main>
