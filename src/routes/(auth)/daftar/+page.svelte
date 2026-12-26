@@ -14,10 +14,10 @@
 
 <svelte:head><title>Daftar · Loratani</title></svelte:head>
 
-<PageHeader back={resolve('/(auth)/masuk')} backLabel="Masuk" title="Buat akun" />
+<PageHeader back={resolve('/(auth)/masuk')} backLabel="Masuk" title="Buat akun baru" />
 
-<main class="px-6 py-7">
-	<Form class="flex flex-col gap-[18px]" done="Akun berhasil dibuat">
+<main class="px-5 pt-2 pb-10 lg:px-0 lg:pb-0">
+	<Form class="flex flex-col gap-5" done="Akun berhasil dibuat">
 		{#snippet children(sending)}
 			{#if form && 'problem' in form}<Alert>{form.problem}</Alert>{/if}
 			<ProfileFields {values} {errors} />
@@ -36,8 +36,8 @@
 				required
 				error={errors?.verify_password}
 			/>
-			<button class="mt-1.5 btn-primary" disabled={sending}>
-				{sending ? 'Membuat akun…' : 'Daftar'}
+			<button class="mt-1 btn-primary" disabled={sending}>
+				{sending ? 'Membuat akun…' : 'Buat akun'}
 			</button>
 		{/snippet}
 	</Form>

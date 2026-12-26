@@ -4,6 +4,7 @@
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import Field from '#lib/components/Field.svelte';
 	import Form from '#lib/components/Form.svelte';
+	import PageHeader from '#lib/components/PageHeader.svelte';
 	import SelectField from '#lib/components/SelectField.svelte';
 	import { ROLES, STATUSES } from '#lib/user.ts';
 	import type { PageProps } from './$types';
@@ -15,27 +16,24 @@
 
 <svelte:head><title>{user.full_name} · Admin Loratani</title></svelte:head>
 
-<div class="flex flex-col gap-1.5">
-	<a href={resolve('/(admin)/admin')} class="flex min-h-11 items-center text-[15px] underline">
-		Kembali ke daftar akun
-	</a>
-	<h1 class="text-[30px] leading-tight font-bold [overflow-wrap:anywhere]">{user.full_name}</h1>
+<div class="-mx-5 -mt-3 lg:mx-0 lg:-mt-7">
+	<PageHeader back={resolve('/(admin)/admin')} backLabel="Daftar akun" title={user.full_name} />
 </div>
 
-<div class="flex max-w-[520px] flex-col gap-[18px]">
+<div class="flex max-w-[640px] flex-col gap-5">
 	{#if form?.problem}<Alert>{form.problem}</Alert>{/if}
 	{#if form?.reset}
-		<p role="status" class="rounded-[14px] bg-warn-soft p-4 text-warn">
+		<p role="status" class="rounded-2xl bg-warn-soft p-4 text-warn-ink">
 			<b>Kata sandi sudah direset.</b> Kata sandi sementaranya sama dengan email akun ini:
 			<b class="break-all">{user.email}</b>
 		</p>
 	{/if}
 
 	{#if !data.can.edit}
-		<p class="card text-muted">Hanya admin yang bisa mengubah akun ini.</p>
+		<p class="card">Hanya admin yang bisa mengubah akun ini.</p>
 	{:else}
 		<section class="card">
-			<Form action="?/simpan" done="Perubahan akun disimpan" class="flex flex-col gap-[18px]">
+			<Form action="?/simpan" done="Perubahan akun disimpan" class="flex flex-col gap-5">
 				{#snippet children(sending)}
 					<Field
 						label="Nama lengkap"
@@ -83,7 +81,7 @@
 	{#if data.can.access}
 		<section class="flex flex-col gap-3 card">
 			<h2 class="text-xl font-bold">Reset kata sandi</h2>
-			<p class="text-[15px] text-muted">Untuk petani yang lupa kata sandi.</p>
+			<p>Untuk petani yang lupa kata sandi.</p>
 			<Form action="?/reset">
 				{#snippet children(sending)}
 					<ConfirmDialog
@@ -100,9 +98,7 @@
 		</section>
 		<section class="flex flex-col gap-3 card">
 			<h2 class="text-xl font-bold">Hapus akun</h2>
-			<p class="text-[15px] text-muted">
-				Untuk mencegah login baru tanpa menghapus data, ubah status menjadi Tidak aktif.
-			</p>
+			<p>Bila hanya ingin mencegah akun ini masuk, ubah statusnya menjadi Tidak aktif.</p>
 			<Form action="?/hapus" done="Akun dihapus">
 				{#snippet children(sending)}
 					<ConfirmDialog
@@ -111,8 +107,7 @@
 						confirm="Ya, hapus"
 						{sending}
 					>
-						Semua musim, zona, catatan, dan rekomendasinya ikut terhapus dan tidak bisa
-						dikembalikan.
+						Semua musim, petak, catatan, dan sarannya ikut terhapus dan tidak bisa dikembalikan.
 					</ConfirmDialog>
 				{/snippet}
 			</Form>

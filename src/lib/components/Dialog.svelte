@@ -5,8 +5,16 @@
 		open = $bindable(),
 		label,
 		sheet = false,
+		onclosed,
 		children
-	}: { open: boolean; label: string; sheet?: boolean; children: Snippet } = $props();
+	}: {
+		open: boolean;
+		label: string;
+		sheet?: boolean;
+		/** Dipanggil sesudah tertutup dengan cara apa pun, termasuk tombol Esc. */
+		onclosed?: () => void;
+		children: Snippet;
+	} = $props();
 
 	let dialog: HTMLDialogElement;
 
@@ -19,7 +27,10 @@
 <dialog
 	bind:this={dialog}
 	aria-label={label}
-	onclose={() => (open = false)}
+	onclose={() => {
+		open = false;
+		onclosed?.();
+	}}
 	class={[
 		'max-w-[480px] bg-white p-5 text-ink backdrop:bg-ink/60',
 		sheet

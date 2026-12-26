@@ -40,7 +40,7 @@
 	class="m-auto w-[calc(100%-2.5rem)] max-w-[400px] rounded-[20px] bg-white p-5 text-ink backdrop:bg-ink/60"
 >
 	<div class="flex flex-col gap-4">
-		<h2 id="{id}-title" class="text-[22px] leading-tight font-bold">{title}</h2>
+		<h2 id="{id}-title" class="text-xl font-bold">{title}</h2>
 		<div class="text-base text-muted">{@render children()}</div>
 		<!-- Batal lebih dulu agar menjadi fokus awal. -->
 		<button type="button" class="btn-outline" onclick={() => dialog.close()}>Batal</button>

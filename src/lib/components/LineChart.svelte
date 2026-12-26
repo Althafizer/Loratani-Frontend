@@ -20,8 +20,8 @@
 	} = $props();
 
 	const WIDTH = 314;
-	const LEFT = 38;
-	const RIGHT = 306;
+	const LEFT = 42;
+	const RIGHT = 304;
 	const TOP = 14;
 	const BOTTOM = 150;
 
@@ -74,14 +74,14 @@
 	}
 </script>
 
-<div class="flex flex-col gap-2">
-	<p class="text-[15px]" aria-live="polite">
+<div class="@container flex flex-col gap-2">
+	<p class="text-base" aria-live="polite">
 		<b class="text-2xl">{withUnit(active.value)}</b>
 		<span class="ml-1 text-muted">{formatShort(active.date)}</span>
 	</p>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 	<svg
-		viewBox="0 0 {WIDTH} 178"
+		viewBox="0 0 {WIDTH} 184"
 		role="img"
 		tabindex="0"
 		aria-label="Grafik {label}: {withUnit(points[0].value)} pada {formatShort(
@@ -89,7 +89,7 @@
 		)}, {withUnit(last.value)} pada {formatShort(
 			last.date
 		)}. Tombol panah kiri dan kanan memilih titik."
-		class="w-full touch-pan-y text-[12px] select-none"
+		class="w-full touch-pan-y text-[1.0625rem] select-none @min-[24rem]:text-[0.78rem]"
 		onpointerdown={choose}
 		onpointermove={choose}
 		onkeydown={step}
@@ -105,7 +105,7 @@
 		{/if}
 		{#each ticks as tick (tick)}
 			<line x1={LEFT} x2={RIGHT} y1={y(tick)} y2={y(tick)} class="stroke-divider" />
-			<text x={LEFT - 6} y={y(tick) + 4} text-anchor="end" class="fill-muted">
+			<text x={LEFT - 6} y={y(tick) + 6} text-anchor="end" class="fill-muted">
 				{formatNumber(tick)}
 			</text>
 		{/each}
@@ -138,19 +138,20 @@
 				style:stroke-width={isIdeal(value) ? 2 : 3}
 			/>
 		{/each}
-		<text x={LEFT} y="172" class="fill-muted">{formatShort(from)}</text>
-		<text x={RIGHT} y="172" text-anchor="end" class="fill-muted">{formatShort(to)}</text>
+		<text x={LEFT} y="176" class="fill-muted">{formatShort(from)}</text>
+		<text x={RIGHT} y="176" text-anchor="end" class="fill-muted">{formatShort(to)}</text>
 	</svg>
 	{#if ideal || last.date < to}
-		<ul class="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted">
+		<ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
 			{#if ideal}
 				<li class="flex items-center gap-1.5">
-					<span class="h-3 w-4 rounded-sm bg-good-soft"></span>Rentang ideal {formatNumber(
+					<span class="h-3 w-4 rounded-sm bg-good-soft"></span>Yang baik {formatNumber(
 						ideal.min
 					)}–{formatNumber(ideal.max)}
 				</li>
 				<li class="flex items-center gap-1.5">
-					<span class="size-3 rounded-full border-3 border-danger bg-white"></span>Di luar rentang
+					<span class="size-3 rounded-full border-3 border-danger bg-white"></span>Terlalu asam atau
+					basa
 				</li>
 			{/if}
 			{#if last.date < to}

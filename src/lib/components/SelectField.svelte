@@ -30,5 +30,5 @@
 			<option value={key} selected={key === value}>{text}</option>
 		{/each}
 	</select>
-	{#if error}<p id="{id}-error" class="text-sm text-danger">{error}</p>{/if}
+	{#if error}<p id="{id}-error" class="font-semibold text-danger">{error}</p>{/if}
 </div>

@@ -66,36 +66,42 @@ export function sampleAdvice(condition: Pick<Condition, 'ph' | 'leaf_condition'>
 	return items;
 }
 
-/** Beberapa wilayah contoh saja. Kodenya buatan, bukan kode resmi. */
-const REGION_TREE: Record<string, Record<string, Record<string, string[]>>> = {
-	'Jawa Barat': {
-		'Kabupaten Subang': {
-			Binong: ['Binong', 'Citrajaya', 'Kihiyang'],
-			Pagaden: ['Gunungsari', 'Pagaden']
-		},
-		'Kabupaten Bogor': { Cibinong: ['Pabuaran', 'Pondok Rajeg'] }
-	},
-	'Jawa Tengah': { 'Kabupaten Demak': { Demak: ['Bintoro', 'Kalikondang'] } }
+/** Beberapa wilayah contoh saja, dengan kode resminya agar prakiraan hujan BMKG tetap tampil. */
+const REGION_NAMES: Record<string, string> = {
+	'32': 'Jawa Barat',
+	'3213': 'Kabupaten Subang',
+	'321308': 'Binong',
+	'3213082001': 'Cicadas',
+	'3213082002': 'Kihiyang',
+	'3213082003': 'Binong',
+	'3213082004': 'Kediri',
+	'3213082010': 'Citrajaya',
+	'321307': 'Pagaden',
+	'3213072011': 'Pagaden',
+	'3213072015': 'Gunungsari',
+	'3201': 'Kabupaten Bogor',
+	'320101': 'Cibinong',
+	'3201011001': 'Pondok Rajeg',
+	'3201011012': 'Pabuaran',
+	'33': 'Jawa Tengah',
+	'3321': 'Kabupaten Demak',
+	'332111': 'Demak',
+	'3321111018': 'Bintoro',
+	'3321112012': 'Kalikondang'
 };
 
 /** Bentuk datar seperti jawaban `/regional/*`: kode anak diawali kode induknya. */
-export const REGIONS: { list: string; kode: string; nama: string }[] = [];
-const twoDigits = (index: number) => String(index + 1).padStart(2, '0');
-Object.entries(REGION_TREE).forEach(([province, regencies], a) => {
-	const provinceCode = twoDigits(a);
-	REGIONS.push({ list: 'provinces', kode: provinceCode, nama: province });
-	Object.entries(regencies).forEach(([regency, districts], b) => {
-		const regencyCode = provinceCode + twoDigits(b);
-		REGIONS.push({ list: 'regencies', kode: regencyCode, nama: regency });
-		Object.entries(districts).forEach(([district, villages], c) => {
-			const districtCode = regencyCode + twoDigits(c);
-			REGIONS.push({ list: 'districts', kode: districtCode, nama: district });
-			villages.forEach((nama, d) => {
-				REGIONS.push({ list: 'villages', kode: `${districtCode}10${twoDigits(d)}`, nama });
-			});
-		});
-	});
-});
+const LIST_BY_DIGITS: Record<number, string> = {
+	2: 'provinces',
+	4: 'regencies',
+	6: 'districts',
+	10: 'villages'
+};
+export const REGIONS = Object.entries(REGION_NAMES).map(([kode, nama]) => ({
+	list: LIST_BY_DIGITS[kode.length],
+	kode,
+	nama
+}));
 
 const SAMPLE_REGION = {
 	provinsi: 'Jawa Barat',

@@ -1,25 +1,28 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import Alert from '#lib/components/Alert.svelte';
+	import Badge from '#lib/components/Badge.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import Field from '#lib/components/Field.svelte';
 	import Form from '#lib/components/Form.svelte';
+	import Icon from '#lib/components/Icon.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import PlantAge from '#lib/components/PlantAge.svelte';
-	import { leafScale, PHASES, SYMPTOMS } from '#lib/condition.ts';
-	import { daysBetween, formatDate, formatShort } from '#lib/date.ts';
+	import { leafLabel, PHASE_NOTES, PHASES, SYMPTOMS } from '#lib/condition.ts';
+	import { daysBetween, formatDate } from '#lib/date.ts';
+	import { inPlotWords } from '#lib/plot.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	const zone = $derived(data.zone);
 	const period = $derived(data.period);
 	const planted = $derived(period.start_date <= data.today);
-	const [status, color] = $derived(
+	const look = $derived(
 		zone.harvest_date
-			? ['Sudah panen', 'bg-divider text-muted']
+			? ({ label: 'Sudah panen', tone: 'none', icon: 'harvest' } as const)
 			: planted
-				? ['Sedang berjalan', 'bg-good-soft text-good']
-				: ['Akan datang', 'bg-warn-soft text-warn']
+				? ({ label: 'Sedang berjalan', tone: 'good', icon: 'check' } as const)
+				: ({ label: 'Belum mulai', tone: 'none', icon: 'clock' } as const)
 	);
 </script>
 
@@ -28,46 +31,67 @@
 <PageHeader
 	back={resolve('/(app)/zona/[id]', { id: zone.id })}
 	backLabel={zone.name}
-	title="Musim tanam"
+	title="Musim dan panen"
 	subtitle="{zone.name} · {period.name}"
 />
 
-<main class="flex flex-col gap-[18px] p-5">
-	{#if form?.problem}<Alert>{form.problem}</Alert>{/if}
-	<section class="flex flex-col gap-4 card">
-		<div class="flex items-center justify-between gap-3">
-			<span class={['rounded-lg px-2.5 py-1 text-sm font-bold', color]}>{status}</span>
-			<span class="text-sm text-muted">Tanam {formatDate(period.start_date)}</span>
-		</div>
-		<PlantAge start={period.start_date} harvest={zone.harvest_date} today={data.today} large />
-		<dl class="flex flex-col gap-3 border-t border-divider pt-3.5">
-			<div>
-				<dt class="text-sm text-muted">Varietas</dt>
-				<dd class="text-[17px] font-semibold break-words">{zone.variety}</dd>
+<main class="flex flex-col gap-5 px-5 pt-2 md:grid md:grid-cols-2 md:items-start lg:gap-7 lg:px-0">
+	<div class="flex flex-col gap-5">
+		{#if form?.problem}<Alert>{inPlotWords(form.problem)}</Alert>{/if}
+		<section class="flex flex-col gap-4 card">
+			<div class="self-start">
+				<Badge tone={look.tone} icon={look.icon}>{look.label}</Badge>
 			</div>
-			<div>
-				<dt class="text-sm text-muted">Perkiraan panen</dt>
-				<dd class="text-[17px] font-semibold">{formatDate(period.end_date)}</dd>
-			</div>
-		</dl>
-		<a href={resolve('/(app)/musim/[id]', { id: period.id })} class="btn-outline">
-			Ubah tanggal musim
-		</a>
-	</section>
+			<PlantAge start={period.start_date} harvest={zone.harvest_date} today={data.today} large />
+			<dl class="flex flex-col gap-3 border-t border-divider pt-4">
+				{#each [['Ditanam', formatDate(period.start_date)], ['Perkiraan panen', formatDate(period.end_date)], ['Varietas (jenis padi)', zone.variety]] as [name, value] (name)}
+					<div>
+						<dt class="text-sm text-muted">{name}</dt>
+						<dd class="font-semibold break-words">{value}</dd>
+					</div>
+				{/each}
+			</dl>
+			<a href={resolve('/(app)/musim/[id]', { id: period.id })} class="btn-outline">
+				<Icon name="edit" />Ubah tanggal musim
+			</a>
+		</section>
+
+		{#if planted && !zone.harvest_date}
+			<section class="flex flex-col gap-4 card">
+				<h2 class="text-xl font-bold">Sudah panen?</h2>
+				<p>
+					Isi tanggal panennya. Sesudah itu, kondisi dan saran baru untuk petak ini tidak bisa
+					ditambahkan.
+				</p>
+				<Form class="flex flex-col gap-4" done="Tanggal panen disimpan">
+					{#snippet children(sending)}
+						<Field
+							label="Tanggal panen"
+							name="harvest_date"
+							type="date"
+							required
+							min={period.start_date}
+							max={data.today}
+							value={form?.harvest_date ?? ''}
+							error={form?.error}
+						/>
+						<ConfirmDialog
+							label="Simpan tanggal panen"
+							title="{zone.name} sudah dipanen?"
+							confirm="Ya, sudah panen"
+							{sending}
+						>
+							Tanggal panen hanya bisa diisi sekali. Pastikan tanggalnya sudah benar.
+						</ConfirmDialog>
+					{/snippet}
+				</Form>
+			</section>
+		{/if}
+	</div>
 
 	{#if data.conditions.length > 0}
 		<section class="flex flex-col gap-1 card">
-			<div class="flex items-center justify-between gap-3">
-				<h2 class="text-xl font-bold">Catatan tanaman</h2>
-				{#if !zone.harvest_date}
-					<a
-						href={resolve('/(app)/zona/[id]/catat', { id: zone.id })}
-						class="flex min-h-11 items-center text-[15px] font-semibold underline"
-					>
-						+ Catat
-					</a>
-				{/if}
-			</div>
+			<h2 class="text-xl font-bold">Catatan tanaman</h2>
 			<ul class="divide-y divide-divider">
 				{#each data.conditions as condition (condition.id)}
 					<li>
@@ -76,63 +100,32 @@
 								id: zone.id,
 								catatan: condition.id
 							})}
-							class="flex items-center gap-3.5 py-3.5"
+							class="-mx-2 my-1 flex min-h-19 items-center gap-3.5 rounded-2xl px-2 py-2 hover:bg-selected"
 						>
 							<span
-								class="flex size-11 shrink-0 items-center justify-center rounded-xl font-bold text-white"
+								class="size-12 shrink-0 rounded-2xl"
 								style:background={condition.leaf_color}
-								style:text-shadow="0 0 3px #000"
-							>
-								{leafScale(condition.leaf_color)}
-							</span>
-							<span>
-								<span class="block font-semibold">
-									{formatShort(condition.input_date)} · HST {daysBetween(
+								aria-hidden="true"
+							></span>
+							<span class="flex min-w-0 flex-1 flex-col leading-snug">
+								<b class="text-lg leading-snug">{formatDate(condition.input_date)}</b>
+								<span>
+									{PHASES[condition.phase]} ({PHASE_NOTES[condition.phase]}), umur {daysBetween(
 										period.start_date,
 										condition.input_date
-									)} · {PHASES[condition.phase]}
+									)} hari
 								</span>
 								<span class="text-sm text-muted">
-									{condition.leaf_condition.map((symptom) => SYMPTOMS[symptom]).join(', ')}
+									Daun {leafLabel(condition.leaf_color).toLowerCase() || '-'} · {condition.leaf_condition
+										.map((symptom) => SYMPTOMS[symptom])
+										.join(', ')}
 								</span>
 							</span>
+							<Icon name="next" class="size-6 text-muted" />
 						</a>
 					</li>
 				{/each}
 			</ul>
-		</section>
-	{/if}
-
-	{#if planted && !zone.harvest_date}
-		<section class="flex flex-col gap-3.5 card">
-			<h2 class="text-xl font-bold">Sudah panen?</h2>
-			<p class="text-[15px] text-muted">
-				Akhiri musim zona ini setelah panen. Setelah itu, kondisi dan rekomendasi baru tidak bisa
-				ditambahkan.
-			</p>
-			<Form class="flex flex-col gap-3.5" done="Tanggal panen disimpan">
-				{#snippet children(sending)}
-					<Field
-						label="Tanggal panen"
-						name="harvest_date"
-						type="date"
-						required
-						min={period.start_date}
-						max={data.today}
-						value={form?.harvest_date ?? ''}
-						error={form?.error}
-					/>
-					<ConfirmDialog
-						label="Akhiri musim tanam"
-						title="Akhiri musim tanam {zone.name}?"
-						confirm="Ya, sudah panen"
-						{sending}
-					>
-						Tanggal panen hanya bisa diisi sekali dan tidak bisa diubah lagi. Pastikan tanggalnya
-						sudah benar.
-					</ConfirmDialog>
-				{/snippet}
-			</Form>
 		</section>
 	{/if}
 </main>

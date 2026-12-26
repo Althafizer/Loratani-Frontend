@@ -3,44 +3,50 @@
 	import Alert from '#lib/components/Alert.svelte';
 	import ConditionForm from '#lib/components/ConditionForm.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
+	import { SOIL_FIELDS } from '#lib/condition.ts';
+	import type { ConditionFields } from '#lib/condition-steps.ts';
+	import { formatDate } from '#lib/date.ts';
 	import { cornersOf, insidePoint } from '#lib/geo.ts';
+	import { inPlotWords } from '#lib/plot.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	const zone = $derived(data.zone);
 	const corners = $derived(cornersOf(zone.geojson_data));
-	const empty = $derived({
+	const empty = $derived<ConditionFields>({
 		input_date: data.today,
 		phase: '',
 		leaf_color: '',
 		leaf_condition: [],
+		soil: Object.fromEntries(SOIL_FIELDS.map(({ key }) => [key, ''])) as ConditionFields['soil'],
+		point: insidePoint(corners),
 		notes: ''
 	});
 </script>
 
 <svelte:head><title>Catat kondisi {zone.name} · Loratani</title></svelte:head>
 
-<PageHeader
-	back={resolve('/(app)/zona/[id]', { id: zone.id })}
-	backLabel={zone.name}
-	title="Catat kondisi tanaman"
-	subtitle="{zone.name} · {data.period.name}"
-/>
+<PageHeader back={resolve('/(app)/zona/[id]', { id: zone.id })} backLabel={zone.name} />
 
-<main class="flex flex-col gap-[18px] p-5">
-	{#if form?.problem}<Alert>{form.problem}</Alert>{/if}
+<main class="flex flex-1 flex-col gap-4 px-5 pt-1 lg:px-0">
+	{#if form?.problem}<Alert>{inPlotWords(form.problem)}</Alert>{/if}
 	{#if zone.harvest_date}
-		<p class="card text-muted">Zona ini sudah dipanen, jadi kondisi baru tidak bisa dicatat.</p>
+		<h1 class="text-3xl font-bold">Catat kondisi</h1>
+		<p class="card">Petak ini sudah dipanen, jadi kondisi baru tidak bisa dicatat.</p>
 	{:else if data.period.start_date > data.today}
-		<p class="card text-muted">Kondisi bisa dicatat mulai hari tanam.</p>
+		<h1 class="text-3xl font-bold">Catat kondisi</h1>
+		<p class="card">
+			Kondisi bisa dicatat mulai hari tanam, {formatDate(data.period.start_date)}.
+		</p>
 	{:else}
 		<ConditionForm
-			values={form?.values ?? empty}
+			title="Catat kondisi"
+			values={{ ...empty, ...form?.values }}
 			errors={form?.errors}
 			period={data.period}
 			today={data.today}
 			{corners}
-			point={insidePoint(corners)}
+			draftKey={zone.id}
 			submit="Simpan catatan"
 			done="Catatan disimpan"
 		/>

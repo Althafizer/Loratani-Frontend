@@ -5,6 +5,7 @@
 	import Form from '#lib/components/Form.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import PeriodForm from '#lib/components/PeriodForm.svelte';
+	import { inPlotWords } from '#lib/plot.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -12,30 +13,37 @@
 
 <svelte:head><title>Ubah musim tanam · Loratani</title></svelte:head>
 
-<PageHeader back={resolve('/(app)/musim')} backLabel="Musim tanam" title="Ubah musim tanam" />
-
-<main class="flex flex-col gap-[18px] p-5">
-	{#if form?.problem}<Alert>{form.problem}</Alert>{/if}
-	<PeriodForm
-		action="?/simpan"
-		values={form?.values ?? data.period}
-		errors={form?.errors}
-		submit="Simpan perubahan"
-		done="Perubahan musim disimpan"
+<div class="split">
+	<PageHeader
+		back={resolve('/(app)/musim')}
+		backLabel="Musim tanam"
+		title="Ubah musim tanam"
+		subtitle="Umur padi dihitung dari tanggal tanam."
 	/>
-	<Form action="?/hapus" done="Musim tanam dihapus">
-		{#snippet children(sending)}
-			<ConfirmDialog
-				label="Hapus musim tanam"
-				title="Hapus {data.period.name}?"
-				confirm="Ya, hapus"
-				{sending}
-			>
-				{#if data.zoneCount > 0}
-					{data.zoneCount} zona di musim ini beserta semua catatan dan rekomendasinya ikut terhapus.
-				{/if}
-				Data yang dihapus tidak bisa dikembalikan.
-			</ConfirmDialog>
-		{/snippet}
-	</Form>
-</main>
+
+	<main class="flex flex-col gap-4 px-5 pt-2 lg:px-0 lg:pt-7">
+		{#if form?.problem}<Alert>{inPlotWords(form.problem)}</Alert>{/if}
+		<PeriodForm
+			action="?/simpan"
+			values={form?.values ?? data.period}
+			errors={form?.errors}
+			submit="Simpan perubahan"
+			done="Perubahan musim disimpan"
+		/>
+		<Form action="?/hapus" done="Musim tanam dihapus" class="mt-4">
+			{#snippet children(sending)}
+				<ConfirmDialog
+					label="Hapus musim ini"
+					title="Hapus {data.period.name}?"
+					confirm="Ya, hapus"
+					{sending}
+				>
+					{#if data.zoneCount > 0}
+						{data.zoneCount} petak di musim ini ikut terhapus, bersama semua catatan dan sarannya.
+					{/if}
+					Yang sudah dihapus tidak bisa dikembalikan.
+				</ConfirmDialog>
+			{/snippet}
+		</Form>
+	</main>
+</div>

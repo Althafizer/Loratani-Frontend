@@ -80,18 +80,20 @@
 	});
 </script>
 
-<fieldset class="flex flex-col gap-[18px]">
-	<legend class="mb-2 text-xl font-bold">Lokasi sawah</legend>
-	<p class="text-[15px] text-muted">
-		{#if failed}
-			Daftar wilayah tidak bisa dimuat. Ketik lokasinya, atau
-			<button type="button" class="min-h-11 underline" onclick={() => load(0)}>muat lagi</button>.
-		{:else if required}
-			Dipakai AI untuk menyesuaikan saran.
-		{:else}
-			Belum diisi. Lengkapi agar saran AI sesuai dengan lokasinya.
-		{/if}
-	</p>
+<fieldset class="flex flex-col gap-5 card">
+	<legend class="float-left w-full text-xl font-bold">Lokasi sawah</legend>
+	{#if failed}
+		<div>
+			<p>Daftar wilayah belum bisa dimuat. Ketik saja lokasinya.</p>
+			<button type="button" class="link" onclick={() => load(0)}>Coba muat lagi</button>
+		</div>
+	{:else}
+		<p class="-mt-3 text-muted">
+			{required
+				? 'Dipakai AI untuk menyesuaikan saran.'
+				: 'Belum diisi. Lengkapi agar saran AI sesuai dengan lokasinya.'}
+		</p>
+	{/if}
 	{#each REGION_LEVELS as { key, label }, i (key)}
 		{#if failed}
 			<Field

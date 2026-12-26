@@ -3,6 +3,7 @@
 	import Alert from '#lib/components/Alert.svelte';
 	import Field from '#lib/components/Field.svelte';
 	import Form from '#lib/components/Form.svelte';
+	import PageHeader from '#lib/components/PageHeader.svelte';
 	import type { PageProps } from './$types';
 
 	let { form }: PageProps = $props();
@@ -10,20 +11,17 @@
 
 <svelte:head><title>Akun baru · Admin Loratani</title></svelte:head>
 
-<div class="flex flex-col gap-1.5">
-	<a href={resolve('/(admin)/admin')} class="flex min-h-11 items-center text-[15px] underline">
-		Kembali ke daftar akun
-	</a>
-	<h1 class="text-[30px] leading-tight font-bold">Akun petani baru</h1>
+<div class="-mx-5 -mt-3 lg:mx-0 lg:-mt-7">
+	<PageHeader back={resolve('/(admin)/admin')} backLabel="Daftar akun" title="Buat akun petani" />
 </div>
 
 {#if form?.created}
-	<section class="flex max-w-[520px] flex-col gap-4 card" role="status">
+	<section class="flex max-w-[640px] flex-col gap-4 card" role="status">
 		<h2 class="text-xl font-bold">Akun sudah dibuat</h2>
-		<p class="text-muted">
+		<p>
 			Catat kata sandi ini sekarang. Setelah halaman ditutup, kata sandi tidak bisa dilihat lagi.
 		</p>
-		<dl class="flex flex-col gap-3 rounded-[14px] bg-canvas p-4">
+		<dl class="flex flex-col gap-3 rounded-2xl bg-canvas p-4">
 			<div>
 				<dt class="text-sm text-muted">Nama</dt>
 				<dd class="break-words">{form.created.name}</dd>
@@ -40,8 +38,8 @@
 		<a href={resolve('/(admin)/admin')} class="btn-primary">Selesai</a>
 	</section>
 {:else}
-	<section class="max-w-[520px] card">
-		<Form class="flex flex-col gap-[18px]">
+	<section class="max-w-[640px] card">
+		<Form class="flex flex-col gap-5">
 			{#snippet children(sending)}
 				{#if form?.problem}<Alert>{form.problem}</Alert>{/if}
 				<Field
@@ -72,7 +70,7 @@
 					value={form?.values?.birthday ?? ''}
 					error={form?.errors?.birthday}
 				/>
-				<p class="rounded-[14px] bg-canvas p-3.5 text-sm text-muted">
+				<p class="rounded-2xl bg-canvas p-4">
 					Kata sandi dibuat otomatis dan ditampilkan sekali setelah disimpan.
 				</p>
 				<button class="btn-primary" disabled={sending}>

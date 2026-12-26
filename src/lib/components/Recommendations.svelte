@@ -1,18 +1,29 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { tick } from 'svelte';
+	import { CAUTION } from '#lib/condition.ts';
 	import { formatShort } from '#lib/date.ts';
 	import { REASONS, type Mark, type Marks } from '#lib/marks.svelte.ts';
+	import { markedNote } from '#lib/plot.ts';
 	import type { Recommendation, Zone } from '#lib/types.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 	import Alert from './Alert.svelte';
 	import Dialog from './Dialog.svelte';
+	import Icon from './Icon.svelte';
 
 	let {
 		items,
 		date,
 		zone,
-		marks
-	}: { items: Recommendation[]; date: string; zone: Zone; marks: Marks } = $props();
+		marks,
+		primary = true
+	}: {
+		items: Recommendation[];
+		date: string;
+		zone: Zone;
+		marks: Marks;
+		/** Tombol kuning di saran pertama; matikan bila halaman sudah punya tombol utama lain. */
+		primary?: boolean;
+	} = $props();
 
 	const open = $derived(items.filter(({ id }) => !marks.get(id)));
 	let selected = $state.raw<Recommendation>();
@@ -20,6 +31,7 @@
 	let done = $state(false);
 	let savedAt = $state('');
 	let blocked = $state(false);
+	let list: HTMLElement;
 
 	function save(item: Recommendation, mark: Omit<Mark, 'at'>): boolean {
 		const at = new Date();
@@ -45,147 +57,112 @@
 			note: (data.get('note') as string).trim()
 		});
 		asking = false;
-		if (saved) toast.success('Ditandai tidak relevan');
+		if (saved) toast.success('Ditandai tidak cocok');
+	}
+	function undo(): void {
+		if (marks.set(selected!.id, undefined)) toast.success('Dibatalkan. Sarannya muncul lagi.');
+		done = false;
+	}
+	/** Tombol yang membuka dialog ikut hilang bersama sarannya, jadi fokus dipindah ke yang tersisa. */
+	async function refocus(): Promise<void> {
+		await tick();
+		if (document.activeElement !== document.body) return;
+		list.querySelector<HTMLElement>('[tabindex="-1"]')?.focus();
 	}
 </script>
 
 {#if blocked}
 	<Alert>Browser menolak menyimpan tanda ini. Keluar dari mode penyamaran, lalu coba lagi.</Alert>
 {/if}
-{#if !marks.ready}
-	<p class="card text-muted">Memuat rekomendasi…</p>
-{:else}
+<div bind:this={list} class="contents">
 	{#each open as item, i (item.id)}
-		<article class="card">
-			<details open={i === 0} class="group">
-				<summary
-					class="flex cursor-pointer list-none flex-col gap-3 [&::-webkit-details-marker]:hidden"
+		<article class="relative flex flex-col gap-3 card held:*:invisible">
+			<p class="absolute inset-0 hidden place-items-center font-semibold held:visible! held:grid">
+				Memuat saran…
+			</p>
+			<p class="text-sm font-semibold text-muted">
+				Saran AI · dari pengukuran {formatShort(date)}
+			</p>
+			<h2 tabindex="-1" class="text-2xl leading-tight font-bold break-words outline-none">
+				{item.title}
+			</h2>
+			<p class="break-words whitespace-pre-line">{item.description}</p>
+			{#if i === 0}
+				<p class="text-sm text-muted">Saran AI bisa keliru. {CAUTION}</p>
+			{/if}
+			<div class="flex flex-col gap-3 pt-1 sm:flex-row md:flex-col xl:flex-row">
+				<button
+					type="button"
+					class={primary && i === 0 ? 'btn-primary' : 'btn-outline'}
+					onclick={() => markDone(item)}
 				>
-					<span
-						class="self-start rounded-lg bg-forest px-2.5 py-1 text-[13px] font-bold tracking-wide text-sun"
-					>
-						REKOMENDASI AI
-					</span>
-					<span class="flex items-start justify-between gap-3">
-						<h2 class="min-w-0 text-[22px] leading-tight font-bold break-words">{item.title}</h2>
-						<svg
-							width="24"
-							height="24"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2.2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							class="mt-0.5 shrink-0 group-open:rotate-180"
-							aria-hidden="true"
-						>
-							<path d="m6 9 6 6 6-6" />
-						</svg>
-					</span>
-				</summary>
-				<div class="mt-3 flex flex-col gap-3">
-					<p class="break-words whitespace-pre-line">{item.description}</p>
-					<p class="text-sm text-muted">Dari pengukuran {formatShort(date)}</p>
-					<button type="button" class="btn-primary" onclick={() => markDone(item)}>
-						Sudah dilakukan
-					</button>
-					<button
-						type="button"
-						class="btn-outline"
-						onclick={() => {
-							selected = item;
-							asking = true;
-						}}
-					>
-						Tidak relevan
-					</button>
-				</div>
-			</details>
+					Sudah dilakukan
+				</button>
+				<button
+					type="button"
+					class="btn-outline"
+					onclick={() => {
+						selected = item;
+						asking = true;
+					}}
+				>
+					Tidak cocok
+				</button>
+			</div>
 		</article>
 	{:else}
 		{#if items.length > 0}
-			<p class="card text-muted">Semua rekomendasi sudah Anda tandai.</p>
+			<p
+				tabindex="-1"
+				class="flex items-center gap-3 rounded-3xl bg-selected p-5 font-semibold text-forest outline-none"
+			>
+				<Icon name="clock" />{markedNote(items.map(({ id }) => marks.get(id)?.status))}
+			</p>
 		{/if}
 	{/each}
-	{#if open.length > 0}
-		<p class="text-[13px] text-muted">
-			Saran ini dibuat AI dan bisa keliru. Untuk takaran pupuk, tanyakan juga ke penyuluh pertanian.
-		</p>
-	{/if}
-{/if}
+</div>
 
-<Dialog bind:open={asking} label="Kenapa tidak relevan?" sheet>
+<Dialog bind:open={asking} label="Kenapa tidak cocok?" sheet onclosed={refocus}>
 	<form class="flex flex-col gap-4" onsubmit={sendReason}>
 		<div>
-			<h2 class="text-2xl font-bold">Kenapa tidak relevan?</h2>
-			<p class="text-[15px] break-words text-muted">{selected?.title} · {zone.name}</p>
+			<h2 class="text-2xl font-bold">Kenapa tidak cocok?</h2>
+			<p class="text-sm break-words text-muted">{selected?.title} · {zone.name}</p>
 		</div>
 		<div class="flex flex-col gap-2.5">
 			{#each REASONS as reason (reason)}
-				<label
-					class="flex min-h-14 items-center gap-3 rounded-[14px] border-2 border-line px-4 has-checked:border-forest has-checked:bg-selected has-checked:font-semibold"
-				>
-					<input
-						type="radio"
-						name="reason"
-						value={reason}
-						required
-						class="size-[22px] accent-forest"
-					/>{reason}
+				<label class="choice">
+					<input type="radio" name="reason" value={reason} required />{reason}
 				</label>
 			{/each}
 		</div>
-		<label class="flex flex-col gap-1.5 text-[15px] font-semibold">
+		<label class="flex flex-col gap-1.5 font-semibold">
 			Catatan (boleh kosong)
 			<textarea
 				name="note"
 				rows="2"
 				maxlength="300"
 				placeholder="Contoh: sudah ditabur kemarin sore"
-				class="rounded-[14px] border-2 border-line-strong px-3.5 py-3 text-base font-normal"
-			></textarea>
+				class="rounded-2xl border-2 border-control px-4 py-3 text-base font-normal"></textarea>
 		</label>
-		<button class="btn-primary">Kirim</button>
-		<button
-			type="button"
-			class="min-h-11 font-semibold text-muted"
-			onclick={() => (asking = false)}
-		>
-			Batal
-		</button>
+		<p class="text-sm text-muted">Alasan ini tersimpan di HP ini.</p>
+		<button class="btn-primary">Simpan</button>
+		<button type="button" class="btn-plain" onclick={() => (asking = false)}>Batal</button>
 	</form>
 </Dialog>
 
-<Dialog bind:open={done} label="Tindakan tercatat">
+<Dialog bind:open={done} label="Tindakan tercatat" onclosed={refocus}>
 	<div class="flex flex-col items-center gap-4 text-center">
-		<div class="flex size-24 items-center justify-center rounded-[28px] bg-forest text-sun">
-			<svg
-				width="52"
-				height="52"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="2.6"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-				aria-hidden="true"
-			>
-				<path d="m5 12 5 5L20 7" />
-			</svg>
+		<div class="flex size-20 items-center justify-center rounded-3xl bg-forest text-sun">
+			<Icon name="check" class="size-11" />
 		</div>
-		<h2 class="text-[26px] leading-tight font-bold">Tindakan tercatat</h2>
+		<h2 class="text-2xl font-bold">Tindakan tercatat</h2>
 		<p class="max-w-full break-words text-muted">
 			“{selected?.title}” di {zone.name} ditandai sudah dilakukan pada {savedAt}.
 		</p>
-		<p class="text-sm text-muted">Tanda ini tersimpan di browser perangkat ini.</p>
+		<p class="text-sm text-muted">Tanda ini tersimpan di HP ini.</p>
 		<button type="button" class="btn-primary" onclick={() => (done = false)}>Tutup</button>
-		<a
-			href={resolve('/(app)/zona/[id]/rekomendasi', { id: zone.id })}
-			class="btn-outline"
-			onclick={() => (done = false)}
-		>
-			Lihat riwayat
-		</a>
+		<button type="button" class="btn-outline" onclick={undo}>
+			Batalkan, belum saya kerjakan
+		</button>
 	</div>
 </Dialog>

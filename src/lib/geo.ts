@@ -51,9 +51,9 @@ export function crossesItself(points: Point[]): boolean {
 	return false;
 }
 
-/** Titik sudut tanpa titik penutup. */
-export function cornersOf(polygon: Polygon): Point[] {
-	return polygon.coordinates[0].slice(0, -1).map(([lng, lat]) => [lng, lat]);
+/** Titik sudut tanpa titik penutup. Kosong bila batasnya belum ada, supaya petak lain tetap tampil. */
+export function cornersOf(polygon: Polygon | null): Point[] {
+	return (polygon?.coordinates?.[0] ?? []).slice(0, -1).map(([lng, lat]) => [lng, lat]);
 }
 
 export function toPolygon(points: Point[]): Polygon {

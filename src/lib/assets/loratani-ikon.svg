@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Loratani">
+  <title>Loratani</title>
+  <circle cx="100" cy="100" r="96" fill="#2C5749"/>
+  <g transform="translate(100 100) scale(1.07) translate(-100 -104)">
+    <path d="M100 140C95 117 74 103 48 103C53 127 75 142 100 140Z" fill="#F3C99A"/>
+    <path d="M100 122C105 99 126 85 152 85C147 109 125 124 100 122Z" fill="#FFF6E9"/>
+    <path d="M100 150V86" stroke="#FFF6E9" stroke-width="9" stroke-linecap="round"/>
+    <path d="M52 146Q100 166 148 146" fill="none" stroke="#FFF6E9" stroke-width="8.5" stroke-linecap="round"/>
+    <path d="M68 166Q100 178 132 166" fill="none" stroke="#F3C99A" stroke-width="7.5" stroke-linecap="round"/>
+    <circle cx="100" cy="82" r="10.5" fill="#E8874A"/>
+    <path d="M78.8 68.8A25 25 0 0 1 121.2 68.8" fill="none" stroke="#E8874A" stroke-width="8" stroke-linecap="round"/>
+    <path d="M65.2 60.3A41 41 0 0 1 134.8 60.3" fill="none" stroke="#E8874A" stroke-width="8" stroke-linecap="round"/>
+  </g>
+</svg>

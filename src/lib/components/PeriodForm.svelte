@@ -18,7 +18,7 @@
 	} = $props();
 </script>
 
-<Form {...rest} class="flex flex-col gap-[18px]">
+<Form {...rest} class="flex flex-col gap-5 card lg:p-8">
 	{#snippet children(sending)}
 		<Field
 			label="Nama musim"
@@ -50,7 +50,7 @@
 			value={values?.end_date ?? ''}
 			error={errors?.end_date}
 		/>
-		<button class="mt-1.5 btn-primary" disabled={sending}>
+		<button class="mt-1 btn-primary" disabled={sending}>
 			{sending ? 'Menyimpan…' : submit}
 		</button>
 	{/snippet}

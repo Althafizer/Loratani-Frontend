@@ -11,28 +11,30 @@
 	const values = $derived(form?.values ?? data.profile);
 </script>
 
-<svelte:head><title>Ubah profil · Loratani</title></svelte:head>
+<svelte:head><title>Ubah data diri · Loratani</title></svelte:head>
 
-<PageHeader back={resolve('/(app)/akun')} backLabel="Akun" title="Ubah profil" />
+<div class="split">
+	<PageHeader back={resolve('/(app)/akun')} backLabel="Akun" title="Ubah data diri" />
 
-<main class="p-5">
-	<Form class="flex flex-col gap-[18px]" done="Profil disimpan">
-		{#snippet children(sending)}
-			{#if form?.problem}<Alert>{form.problem}</Alert>{/if}
-			<ProfileFields {values} errors={form?.errors} />
-			<Field
-				label="Nomor HP"
-				hint="boleh kosong"
-				name="phone_number"
-				type="tel"
-				autocomplete="tel"
-				maxlength={20}
-				value={values.phone_number ?? ''}
-				error={form?.errors?.phone_number}
-			/>
-			<button class="mt-1.5 btn-primary" disabled={sending}>
-				{sending ? 'Menyimpan…' : 'Simpan perubahan'}
-			</button>
-		{/snippet}
-	</Form>
-</main>
+	<main class="px-5 pt-2 lg:px-0 lg:pt-7">
+		<Form class="flex flex-col gap-5 card lg:p-8" done="Data diri disimpan">
+			{#snippet children(sending)}
+				{#if form?.problem}<Alert>{form.problem}</Alert>{/if}
+				<ProfileFields {values} errors={form?.errors} />
+				<Field
+					label="Nomor HP"
+					hint="boleh kosong"
+					name="phone_number"
+					type="tel"
+					autocomplete="tel"
+					maxlength={20}
+					value={values.phone_number ?? ''}
+					error={form?.errors?.phone_number}
+				/>
+				<button class="mt-1 btn-primary" disabled={sending}>
+					{sending ? 'Menyimpan…' : 'Simpan perubahan'}
+				</button>
+			{/snippet}
+		</Form>
+	</main>
+</div>

@@ -3,28 +3,29 @@
 	import Alert from '#lib/components/Alert.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import ZoneForm from '#lib/components/ZoneForm.svelte';
+	import { inPlotWords } from '#lib/plot.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 </script>
 
-<svelte:head><title>Tambah zona · Loratani</title></svelte:head>
+<svelte:head><title>Tambah petak · Loratani</title></svelte:head>
 
 <PageHeader
 	back={resolve(`/(app)?musim=${data.period.id}`)}
 	backLabel="Beranda"
-	title="Tambah zona"
+	title="Tambah petak"
 	subtitle={data.period.name}
 />
 
-<main class="flex flex-col gap-[18px] p-5">
-	{#if form?.problem}<Alert>{form.problem}</Alert>{/if}
+<main class="flex flex-col gap-4 px-5 pt-2 lg:px-0">
+	{#if form?.problem}<Alert>{inPlotWords(form.problem)}</Alert>{/if}
 	<ZoneForm
 		values={form?.values}
 		initialPoints={form?.points}
 		errors={form?.errors}
 		others={data.others}
-		submit="Simpan zona"
-		done="Zona disimpan"
+		submit="Simpan petak"
+		done="Petak disimpan"
 	/>
 </main>

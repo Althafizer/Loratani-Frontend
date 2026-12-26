@@ -6,6 +6,7 @@
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import ZoneForm from '#lib/components/ZoneForm.svelte';
 	import { cornersOf } from '#lib/geo.ts';
+	import { inPlotWords } from '#lib/plot.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -17,11 +18,11 @@
 <PageHeader
 	back={resolve('/(app)/zona/[id]', { id: zone.id })}
 	backLabel={zone.name}
-	title="Ubah zona"
+	title="Ubah petak"
 />
 
-<main class="flex flex-col gap-[18px] p-5">
-	{#if form?.problem}<Alert>{form.problem}</Alert>{/if}
+<main class="flex flex-col gap-4 px-5 pt-2 lg:px-0">
+	{#if form?.problem}<Alert>{inPlotWords(form.problem)}</Alert>{/if}
 	<ZoneForm
 		action="?/simpan"
 		values={form?.values ? { ...zone, ...form.values } : zone}
@@ -31,13 +32,17 @@
 		regionRequired={data.regionRequired}
 		harvested={zone.harvest_date !== null}
 		submit="Simpan perubahan"
-		done="Perubahan zona disimpan"
+		done="Perubahan petak disimpan"
 	/>
-	<Form action="?/hapus" done="Zona dihapus">
+	<Form action="?/hapus" done="Petak dihapus" class="mt-4 lg:w-1/2 lg:pr-3.5">
 		{#snippet children(sending)}
-			<ConfirmDialog label="Hapus zona" title="Hapus {zone.name}?" confirm="Ya, hapus" {sending}>
-				Semua catatan dan rekomendasi zona ini ikut terhapus. Data yang dihapus tidak bisa
-				dikembalikan.
+			<ConfirmDialog
+				label="Hapus petak ini"
+				title="Hapus {zone.name}?"
+				confirm="Ya, hapus"
+				{sending}
+			>
+				Semua catatan dan saran petak ini ikut terhapus. Yang sudah dihapus tidak bisa dikembalikan.
 			</ConfirmDialog>
 		{/snippet}
 	</Form>

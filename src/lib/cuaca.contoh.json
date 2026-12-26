@@ -1,0 +1,329 @@
+[
+	{
+		"lokasi": {
+			"adm1": "32",
+			"adm2": "32.13",
+			"adm3": "32.13.08",
+			"adm4": "32.13.08.2003",
+			"provinsi": "Jawa Barat",
+			"kotkab": "Subang",
+			"kecamatan": "Binong",
+			"desa": "Binong",
+			"lon": 107.7995084557,
+			"lat": -6.3913035844,
+			"timezone": "Asia/Jakarta"
+		},
+		"data": [
+			{
+				"cuaca": [
+					[
+						{
+							"datetime": "2026-12-26T07:00:00Z",
+							"local_datetime": "2026-12-26 14:00:00",
+							"weather": 95,
+							"weather_desc": "Hujan Petir",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-26T10:00:00Z",
+							"local_datetime": "2026-12-26 17:00:00",
+							"weather": 3,
+							"weather_desc": "Berawan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-26T13:00:00Z",
+							"local_datetime": "2026-12-26 20:00:00",
+							"weather": 3,
+							"weather_desc": "Berawan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-26T16:00:00Z",
+							"local_datetime": "2026-12-26 23:00:00",
+							"weather": 3,
+							"weather_desc": "Berawan",
+							"analysis_date": "2026-12-26T00:00:00"
+						}
+					],
+					[
+						{
+							"datetime": "2026-12-26T19:00:00Z",
+							"local_datetime": "2026-12-27 02:00:00",
+							"weather": 3,
+							"weather_desc": "Berawan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-26T22:00:00Z",
+							"local_datetime": "2026-12-27 05:00:00",
+							"weather": 3,
+							"weather_desc": "Berawan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-27T01:00:00Z",
+							"local_datetime": "2026-12-27 08:00:00",
+							"weather": 2,
+							"weather_desc": "Cerah Berawan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-27T04:00:00Z",
+							"local_datetime": "2026-12-27 11:00:00",
+							"weather": 61,
+							"weather_desc": "Hujan Ringan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-27T07:00:00Z",
+							"local_datetime": "2026-12-27 14:00:00",
+							"weather": 61,
+							"weather_desc": "Hujan Ringan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-27T10:00:00Z",
+							"local_datetime": "2026-12-27 17:00:00",
+							"weather": 3,
+							"weather_desc": "Berawan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-27T13:00:00Z",
+							"local_datetime": "2026-12-27 20:00:00",
+							"weather": 3,
+							"weather_desc": "Berawan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-27T16:00:00Z",
+							"local_datetime": "2026-12-27 23:00:00",
+							"weather": 3,
+							"weather_desc": "Berawan",
+							"analysis_date": "2026-12-26T00:00:00"
+						}
+					],
+					[
+						{
+							"datetime": "2026-12-27T19:00:00Z",
+							"local_datetime": "2026-12-28 02:00:00",
+							"weather": 1,
+							"weather_desc": "Cerah",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-27T22:00:00Z",
+							"local_datetime": "2026-12-28 05:00:00",
+							"weather": 1,
+							"weather_desc": "Cerah",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-28T01:00:00Z",
+							"local_datetime": "2026-12-28 08:00:00",
+							"weather": 61,
+							"weather_desc": "Hujan Ringan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-28T04:00:00Z",
+							"local_datetime": "2026-12-28 11:00:00",
+							"weather": 61,
+							"weather_desc": "Hujan Ringan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-28T07:00:00Z",
+							"local_datetime": "2026-12-28 14:00:00",
+							"weather": 2,
+							"weather_desc": "Cerah Berawan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-28T10:00:00Z",
+							"local_datetime": "2026-12-28 17:00:00",
+							"weather": 3,
+							"weather_desc": "Berawan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-28T13:00:00Z",
+							"local_datetime": "2026-12-28 20:00:00",
+							"weather": 2,
+							"weather_desc": "Cerah Berawan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-28T16:00:00Z",
+							"local_datetime": "2026-12-28 23:00:00",
+							"weather": 2,
+							"weather_desc": "Cerah Berawan",
+							"analysis_date": "2026-12-26T00:00:00"
+						}
+					]
+				]
+			}
+		]
+	},
+	{
+		"lokasi": {
+			"adm1": "93",
+			"adm2": "93.01",
+			"adm3": "93.01.01",
+			"adm4": "93.01.01.2001",
+			"provinsi": "Papua Selatan",
+			"kotkab": "Merauke",
+			"kecamatan": "Merauke",
+			"desa": "Nasem",
+			"lon": 140.5793542177,
+			"lat": -8.5700622765,
+			"timezone": "Asia/Jayapura"
+		},
+		"data": [
+			{
+				"cuaca": [
+					[
+						{
+							"datetime": "2026-12-26T07:00:00Z",
+							"local_datetime": "2026-12-26 16:00:00",
+							"weather": 10,
+							"weather_desc": "Udara Kabur",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-26T10:00:00Z",
+							"local_datetime": "2026-12-26 19:00:00",
+							"weather": 61,
+							"weather_desc": "Hujan Ringan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-26T13:00:00Z",
+							"local_datetime": "2026-12-26 22:00:00",
+							"weather": 10,
+							"weather_desc": "Udara Kabur",
+							"analysis_date": "2026-12-26T00:00:00"
+						}
+					],
+					[
+						{
+							"datetime": "2026-12-26T16:00:00Z",
+							"local_datetime": "2026-12-27 01:00:00",
+							"weather": 61,
+							"weather_desc": "Hujan Ringan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-26T19:00:00Z",
+							"local_datetime": "2026-12-27 04:00:00",
+							"weather": 10,
+							"weather_desc": "Udara Kabur",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-26T22:00:00Z",
+							"local_datetime": "2026-12-27 07:00:00",
+							"weather": 61,
+							"weather_desc": "Hujan Ringan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-27T01:00:00Z",
+							"local_datetime": "2026-12-27 10:00:00",
+							"weather": 3,
+							"weather_desc": "Berawan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-27T04:00:00Z",
+							"local_datetime": "2026-12-27 13:00:00",
+							"weather": 3,
+							"weather_desc": "Berawan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-27T07:00:00Z",
+							"local_datetime": "2026-12-27 16:00:00",
+							"weather": 3,
+							"weather_desc": "Berawan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-27T10:00:00Z",
+							"local_datetime": "2026-12-27 19:00:00",
+							"weather": 3,
+							"weather_desc": "Berawan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-27T13:00:00Z",
+							"local_datetime": "2026-12-27 22:00:00",
+							"weather": 3,
+							"weather_desc": "Berawan",
+							"analysis_date": "2026-12-26T00:00:00"
+						}
+					],
+					[
+						{
+							"datetime": "2026-12-27T16:00:00Z",
+							"local_datetime": "2026-12-28 01:00:00",
+							"weather": 10,
+							"weather_desc": "Udara Kabur",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-27T19:00:00Z",
+							"local_datetime": "2026-12-28 04:00:00",
+							"weather": 61,
+							"weather_desc": "Hujan Ringan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-27T22:00:00Z",
+							"local_datetime": "2026-12-28 07:00:00",
+							"weather": 3,
+							"weather_desc": "Berawan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-28T01:00:00Z",
+							"local_datetime": "2026-12-28 10:00:00",
+							"weather": 2,
+							"weather_desc": "Cerah Berawan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-28T04:00:00Z",
+							"local_datetime": "2026-12-28 13:00:00",
+							"weather": 3,
+							"weather_desc": "Berawan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-28T07:00:00Z",
+							"local_datetime": "2026-12-28 16:00:00",
+							"weather": 3,
+							"weather_desc": "Berawan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-28T10:00:00Z",
+							"local_datetime": "2026-12-28 19:00:00",
+							"weather": 3,
+							"weather_desc": "Berawan",
+							"analysis_date": "2026-12-26T00:00:00"
+						},
+						{
+							"datetime": "2026-12-28T13:00:00Z",
+							"local_datetime": "2026-12-28 22:00:00",
+							"weather": 3,
+							"weather_desc": "Berawan",
+							"analysis_date": "2026-12-26T00:00:00"
+						}
+					]
+				]
+			}
+		]
+	}
+]
