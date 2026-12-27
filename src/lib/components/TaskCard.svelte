@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { ageLabel } from '#lib/condition.ts';
+	import { plotTab } from '#lib/links.ts';
 	import { isStale, plotLook, type Plot, type PlotStatus, type Task } from '#lib/plot.ts';
 	import { shapeOf } from '#lib/plot-shape.ts';
 	import type { Period } from '#lib/types.ts';
@@ -19,13 +20,13 @@
 	const age = $derived(latest && `Diukur ${ageLabel(latest.input_date, today).toLowerCase()}.`);
 	const stale = $derived(latest !== undefined && isStale(latest, today));
 	const href = $derived(
-		resolve(task.measure ? '/(app)/zona/[id]/catat' : '/(app)/zona/[id]#saran', { id: plot.id })
+		task.measure ? resolve('/(app)/zona/[id]/catat', { id: plot.id }) : plotTab('saran', plot)
 	);
 	const action = $derived(
 		task.measure
 			? 'Catat hasil ukur'
 			: !task.fromAi
-				? 'Buka petak ini'
+				? 'Buka saran'
 				: look.problem
 					? 'Lihat caranya'
 					: 'Lihat sarannya'
@@ -47,10 +48,7 @@
 	<div
 		class="flex flex-col gap-1.5 px-5 pt-3.5 pb-5 lg:gap-2.5 lg:py-8 lg:pr-10 lg:pl-4 held:invisible"
 	>
-		<p class="text-xl font-bold break-words">
-			{plot.name}
-			{#if task.fromAi}<span class="text-base font-normal text-muted">· saran AI</span>{/if}
-		</p>
+		<p class="text-lg font-semibold break-words">{plot.name}</p>
 		<h3 class="text-[min(1.5rem,26px)] leading-tight font-bold break-words lg:text-[2rem]">
 			{task.title}
 		</h3>
@@ -58,8 +56,9 @@
 			<p class="font-semibold text-warn">{age} {task.measure ? '' : 'Ukur lagi dulu.'}</p>
 		{/if}
 		<a {href} class="mt-2 btn-primary">{action}<span class="sr-only">, {plot.name}</span></a>
-		{#if (age && !stale) || look.problem}
+		{#if task.fromAi || (age && !stale) || look.problem}
 			<p class="pt-1 text-sm text-muted">
+				{#if task.fromAi}Saran AI.{/if}
 				{#if !stale}{age}{/if}
 				{#if look.problem}Lapisan merah hanya tanda di gambar, bukan warna tanah Anda.{/if}
 			</p>

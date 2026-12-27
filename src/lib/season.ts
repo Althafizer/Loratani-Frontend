@@ -20,10 +20,14 @@ export function currentSeason(periods: Period[], today: string): Period | undefi
 	);
 }
 
-export function seasonSummary(period: Dates, today: string): string {
+/** Contoh: "Musim ini, 28 hari setelah tanam". */
+export function seasonSummary(period: Dates & Pick<Period, 'name'>, today: string): string {
 	const status = seasonStatus(period, today);
-	if (status === 'mendatang') return `Tanam ${daysBetween(today, period.start_date)} hari lagi`;
-	if (status === 'lewat') return `Perkiraan panen ${formatDate(period.end_date)} sudah lewat`;
 	const day = daysBetween(period.start_date, today);
-	return day === 0 ? 'Musim tanam · ditanam hari ini' : `Musim tanam · hari ke-${day}`;
+	const state = {
+		mendatang: `tanam ${-day} hari lagi`,
+		lewat: `perkiraan panen ${formatDate(period.end_date)} sudah lewat`,
+		berjalan: day === 0 ? 'ditanam hari ini' : `${day} hari setelah tanam`
+	}[status];
+	return `${period.name}, ${state}`;
 }

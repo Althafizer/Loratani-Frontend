@@ -4,19 +4,63 @@
 	import { resolve } from '$app/paths';
 	import Icon from '#lib/components/Icon.svelte';
 	import Logo from '#lib/components/Logo.svelte';
+	import { openSeason } from '#lib/links.ts';
 	import { SAWAH_3D } from '#lib/sawah3d.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
 
-	const MENU = [
-		{ href: resolve('/(app)'), label: 'Beranda', icon: 'home' },
-		{ href: resolve('/(app)/musim'), label: 'Musim', icon: 'season' },
-		{ href: resolve('/(app)/akun'), label: 'Akun', icon: 'account' }
-	] as const;
+	/** Beranda tidak membawa musim, karena isinya selalu hari ini. */
+	const query = $derived(openSeason());
+	/**
+	 * Yang tanpa `side` ada di bawah layar HP, paling banyak lima. Selebihnya hanya di menu samping:
+	 * di HP Riwayat dan Musim dibuka dari Sawah, dan Akun dari pojok atas.
+	 */
+	const MENU = $derived([
+		{ href: resolve('/(app)/(tab)'), label: 'Beranda', icon: 'home', at: /^\/$/ },
+		{
+			href: resolve(`/(app)/(tab)/sawah${query}`),
+			label: 'Sawah',
+			icon: 'field',
+			at: /^\/(sawah|zona)/
+		},
+		{
+			href: resolve(`/(app)/(tab)/riwayat${query}`),
+			label: 'Riwayat',
+			icon: 'history',
+			at: /^\/riwayat/,
+			side: true,
+			inField: true
+		},
+		{
+			href: resolve('/(app)/musim'),
+			label: 'Musim',
+			icon: 'season',
+			at: /^\/musim/,
+			side: true,
+			inField: true
+		},
+		{
+			href: resolve(`/(app)/(tab)/saran${query}`),
+			label: 'Saran',
+			icon: 'advice',
+			at: /^\/saran/
+		},
+		{ href: resolve(`/(app)/(tab)/hujan${query}`), label: 'Hujan', icon: 'rain', at: /^\/hujan/ },
+		{
+			href: resolve(`/(app)/(tab)/alat${query}`),
+			label: 'Alat',
+			icon: 'device',
+			at: /^\/(alat|zona\/[^/]+\/alat)/
+		},
+		{ href: resolve('/(app)/akun'), label: 'Akun', icon: 'account', at: /^\/akun/, side: true }
+	] as const);
 	/** Menu langsung menyala saat ditekan, tanpa menunggu datanya datang. */
 	const path = $derived((navigating.to ?? page).url.pathname);
-	const active = $derived(MENU.slice(1).find(({ href }) => path.startsWith(href)) ?? MENU[0]);
+	// Dari belakang, karena alamat alat sebuah petak juga cocok dengan Sawah.
+	const active = $derived(MENU.findLast(({ at }) => at.test(path)));
+	/** Sawah juga menyala saat Riwayat atau Musim terbuka, karena di HP keduanya ada di dalamnya. */
+	const inField = $derived(active !== undefined && 'inField' in active);
 	/** Selama mencatat, tempat menu di HP dipakai tombol Kembali dan Lanjut. */
 	const recording = $derived(
 		['/(app)/zona/[id]/catat', '/(app)/zona/[id]/catatan/[catatan]/ubah'].includes(
@@ -53,7 +97,7 @@
 	<nav
 		aria-label="Menu utama"
 		class={[
-			'main-menu fixed inset-x-0 bottom-0 z-10 border-t border-line bg-white px-3 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] lg:sticky lg:top-0 lg:h-dvh lg:border-t-0 lg:border-r lg:px-4 lg:py-7 2xl:border-l',
+			'main-menu fixed inset-x-0 bottom-0 z-10 border-t border-line bg-white px-3 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-t-0 lg:border-r lg:px-4 lg:py-7 2xl:border-l',
 			recording && 'max-lg:hidden'
 		]}
 	>
@@ -62,20 +106,27 @@
 		</div>
 		<ul
 			data-sveltekit-preload-code="eager"
-			class="mx-auto grid max-w-[480px] grid-cols-3 gap-2 lg:grid-cols-1"
+			class="mx-auto grid max-w-[560px] grid-cols-5 lg:grid-cols-1 lg:gap-1.5"
 		>
 			{#each MENU as item (item.label)}
-				<li>
+				{@const parent = item.label === 'Sawah' && inField}
+				<li class={'side' in item ? 'max-lg:hidden' : undefined}>
 					<!-- eslint-disable svelte/no-navigation-without-resolve -- sudah lewat resolve() di MENU -->
+					<!-- Lima tab dibagi rata, jadi hurufnya berhenti membesar saat kotaknya sudah penuh. -->
 					<a
 						href={item.href}
-						aria-current={item === active ? 'true' : undefined}
-						class="group flex min-h-15 flex-col items-center justify-center gap-0.5 rounded-2xl text-sm font-medium text-muted aria-[current]:font-bold aria-[current]:text-forest lg:min-h-13 lg:flex-row lg:justify-start lg:gap-3 lg:px-3.5 lg:text-base lg:hover:bg-canvas lg:aria-[current]:bg-forest lg:aria-[current]:text-white"
+						aria-current={item === active || parent ? 'true' : undefined}
+						data-parent={parent ? '' : undefined}
+						class={[
+							'group flex min-h-15 flex-col items-center justify-center gap-0.5 rounded-2xl text-[min(var(--text-sm),4vw)] font-medium text-muted aria-[current]:font-bold aria-[current]:text-forest',
+							'lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:px-3.5 lg:text-base lg:not-aria-[current]:hover:bg-canvas lg:not-data-parent:aria-[current]:bg-forest lg:not-data-parent:aria-[current]:text-white',
+							'inField' in item && 'lg:ml-6'
+						]}
 					>
 						<!-- eslint-enable svelte/no-navigation-without-resolve -->
 						<span
-							data-busy={item === active && navigating.to ? '' : undefined}
-							class="relative rounded-full px-5 py-0.5 group-aria-[current]:bg-forest group-aria-[current]:text-white lg:bg-transparent! lg:p-0"
+							data-busy={(item === active || parent) && navigating.to ? '' : undefined}
+							class="relative rounded-full px-4 py-0.5 group-aria-[current]:bg-forest group-aria-[current]:text-white lg:bg-transparent! lg:p-0 lg:group-data-parent:text-forest"
 						>
 							<Icon name={item.icon} />
 						</span>
@@ -84,7 +135,7 @@
 				</li>
 			{/each}
 		</ul>
-		<!-- Di HP tautannya ada di beranda, supaya menu bawah tetap tiga pilihan. -->
+		<!-- Di HP tautannya ada di tab Sawah. -->
 		<a
 			href={SAWAH_3D}
 			rel="external"

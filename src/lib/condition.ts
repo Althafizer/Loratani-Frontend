@@ -121,6 +121,16 @@ export function advisedCondition<T extends Condition>(newestFirst: T[]): T | und
 	return newestFirst.find((condition) => freshRecommendations(condition).length > 0);
 }
 
+/** Contoh: "Turun dari 5,6 menjadi 4,9". Kosong bila baru sekali diukur. */
+export function trendWords(series: { value: number }[]): string {
+	if (series.length < 2) return '';
+	const [first, last] = [series[0], series.at(-1)!].map(({ value }) => value);
+	const [from, to] = [first, last].map(formatNumber);
+	return from === to
+		? `Tetap ${to}, sama seperti pertama diukur`
+		: `${last > first ? 'Naik' : 'Turun'} dari ${from} menjadi ${to}`;
+}
+
 /** Satu nilai per hari (median), dari tanggal terlama. Kosong bila tidak pernah diukur. */
 export function dailySeries(conditions: Condition[], key: keyof Soil) {
 	const byDate = new Map<string, number[]>();

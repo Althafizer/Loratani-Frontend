@@ -1,4 +1,5 @@
 import { UNMEASURED } from './condition.ts';
+import type { Tone } from './looks.ts';
 import type { Lamp } from './tools.ts';
 import type { DeviceNode, Soil } from './types.ts';
 
@@ -164,6 +165,23 @@ export const lampOf = (devices: Device[] | null): Lamp | undefined =>
 			: devices.every(({ unknown }) => unknown)
 				? 'padam'
 				: 'baik';
+
+/** Keadaan semua alat dalam satu kalimat. `null`: daftar alat sebuah petak tidak bisa dibaca. */
+export function devicesSummary(lists: (Device[] | null)[]): { tone: Tone; text: string } {
+	const devices = lists.flatMap((list) => list ?? []);
+	const broken = devices.filter(urgentProblem);
+	if (broken.length === 1) {
+		const [{ name }] = broken;
+		return { tone: 'warn', text: `${name}: ${urgentProblem(broken[0])!.title.toLowerCase()}` };
+	}
+	if (broken.length > 1) return { tone: 'warn', text: `${broken.length} alat perlu diperiksa` };
+	if (lists.includes(null) || devices.some(({ unknown }) => unknown)) {
+		return { tone: 'none', text: 'Keadaan alat belum bisa dibaca' };
+	}
+	if (devices.length === 0) return { tone: 'none', text: 'Belum ada alat yang terpasang' };
+	const who = devices.length === 1 ? devices[0].name : 'Semua alat';
+	return { tone: 'good', text: `${who} mengirim angka` };
+}
 
 /** Contoh: "5 menit lalu". */
 export function sinceLabel(at: number, now: number): string {

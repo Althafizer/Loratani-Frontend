@@ -30,7 +30,7 @@
 	});
 </script>
 
-<svelte:head><title>Ubah catatan · Loratani</title></svelte:head>
+<svelte:head><title>Ubah catatan | Loratani</title></svelte:head>
 
 <PageHeader
 	back={resolve('/(app)/zona/[id]/catatan/[catatan]', { id: zone.id, catatan: condition.id })}

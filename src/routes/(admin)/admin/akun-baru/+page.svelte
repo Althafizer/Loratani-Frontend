@@ -9,7 +9,7 @@
 	let { form }: PageProps = $props();
 </script>
 
-<svelte:head><title>Akun baru · Admin Loratani</title></svelte:head>
+<svelte:head><title>Akun baru | Admin Loratani</title></svelte:head>
 
 <div class="-mx-5 -mt-3 lg:mx-0 lg:-mt-7">
 	<PageHeader back={resolve('/(admin)/admin')} backLabel="Daftar akun" title="Buat akun petani" />

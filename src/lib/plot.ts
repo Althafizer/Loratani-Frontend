@@ -7,6 +7,7 @@ import {
 	STALE_DAYS
 } from './condition.ts';
 import { daysBetween } from './date.ts';
+import { lampOf, type Device } from './device.ts';
 import type { Mark } from './marks.svelte.ts';
 import { growthOf, SYMPTOM_COLORS, type PlotLook } from './paddy.ts';
 import type { Tool } from './tools.ts';
@@ -46,12 +47,12 @@ export function plotSentence(name: string, status: PlotStatus): [lead: string, a
 	}[status] as [string, string];
 }
 
-/** Contoh: "Keasaman (pH) 4,9 · diukur kemarin". */
+/** Contoh: "Keasaman (pH) 4,9. Diukur kemarin." */
 export function measuredNote({ conditions }: Plot, today: string): string | undefined {
 	const latest = conditions.at(0);
 	return (
 		latest &&
-		`Keasaman (pH) ${formatNumber(latest.ph)} · diukur ${ageLabel(latest.input_date, today).toLowerCase()}`
+		`Keasaman (pH) ${formatNumber(latest.ph)}. Diukur ${ageLabel(latest.input_date, today).toLowerCase()}.`
 	);
 }
 
@@ -163,6 +164,28 @@ export function plotLook(plot: Plot, season: Period, today: string): PlotLook {
 		oldLeaf: latest?.leaf_condition.map((symptom) => SYMPTOM_COLORS[symptom]).find(Boolean),
 		problem: !plot.harvest_date && latest !== undefined && !phStatus(latest.ph).ok
 	};
+}
+
+/** Keadaan dan tugas satu petak, dipakai Beranda, Sawah, dan Saran. */
+export function assess(
+	plot: Plot & { devices: Device[] | null },
+	season: Period,
+	today: string,
+	markOf: (recommendationId: string) => Mark['status'] | undefined
+) {
+	return {
+		plot,
+		status: plotStatus(plot, today),
+		lamp: lampOf(plot.devices),
+		task: taskOf(plot, season, today, (id) => markOf(id) !== undefined),
+		waiting: waitingNote(plot, markOf)
+	};
+}
+
+/** Semua petak, dari yang paling perlu dilihat. Yang tanahnya bermasalah tetap di atas selama ditunggu. */
+export function byUrgency<T extends { task?: Task; waiting?: string }>(items: T[]): T[] {
+	const order = ({ task, waiting }: T) => task?.rank ?? (waiting ? 0 : 4);
+	return items.toSorted((a, b) => order(a) - order(b));
 }
 
 /** Petak yang punya tugas, dari yang paling mendesak. */

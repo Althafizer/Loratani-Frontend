@@ -118,6 +118,11 @@
 	@apply rounded-3xl bg-white p-5 shadow-card;
 }
 
+/* Deretan baris yang bisa dipencet (`LinkRow`, `PlotRow`): bertumpuk di HP, berdampingan di laptop. */
+@utility rows {
+	@apply overflow-hidden card p-0 max-lg:divide-y max-lg:divide-divider lg:grid lg:grid-cols-[repeat(auto-fit,minmax(17rem,1fr))] lg:p-1;
+}
+
 /* Satu pilihan radio atau centang; seluruh kotaknya bisa dipencet. */
 @utility choice {
 	@apply flex min-h-15 items-center gap-3 rounded-2xl border-2 border-control bg-white px-4 py-2 leading-snug has-checked:border-forest has-checked:bg-selected has-checked:font-semibold has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-forest;
@@ -126,9 +131,9 @@
 	}
 }
 
-/* Tombol pilihan yang tetap menyala selama dipilih (aria-pressed). */
+/* Tombol atau tautan pilihan yang tetap menyala selama dipilih. */
 @utility toggle {
-	@apply flex min-h-13 items-center justify-center rounded-2xl border-2 border-control bg-white px-3 py-1.5 text-center leading-tight font-semibold text-forest hover:bg-selected aria-pressed:border-forest aria-pressed:bg-forest aria-pressed:text-white;
+	@apply flex min-h-13 items-center justify-center rounded-2xl border-2 border-control bg-white px-3 py-1.5 text-center leading-tight font-semibold text-forest hover:bg-selected aria-pressed:border-forest aria-pressed:bg-forest aria-pressed:text-white aria-[current]:border-forest aria-[current]:bg-forest aria-[current]:text-white;
 }
 
 /* Menu di samping isi. Di layar sangat lebar keduanya tetap berdampingan di tengah, tidak terpencar. */

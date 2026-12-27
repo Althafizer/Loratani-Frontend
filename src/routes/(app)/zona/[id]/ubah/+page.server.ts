@@ -53,6 +53,6 @@ export const actions = {
 		} catch (err) {
 			return fail(503, { problem: saveProblem(err) });
 		}
-		redirect(303, `/?musim=${zone.planting_period_id}`);
+		redirect(303, `/sawah?musim=${zone.planting_period_id}`);
 	}
 } satisfies Actions;

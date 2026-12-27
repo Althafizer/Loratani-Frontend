@@ -9,15 +9,15 @@
 	let {
 		device,
 		now,
-		numbers = true,
+		place,
 		full = false,
 		children
 	}: {
 		device: Device;
 		now: number;
-		/** Angka tanahnya ikut ditulis. */
-		numbers?: boolean;
-		/** Semua masalah beserta petunjuk teknisinya, bukan hanya yang paling mendesak. */
+		/** Nama petaknya, bila halaman memuat alat beberapa petak. */
+		place?: string;
+		/** Dengan angka tanah, semua masalah, dan petunjuk teknisinya. */
 		full?: boolean;
 		/** Tombol di bawah angka. */
 		children?: Snippet;
@@ -28,7 +28,7 @@
 		urgent ? (urgent.level === 'kritis' ? 'danger' : 'warn') : device.unknown ? 'none' : 'good'
 	);
 	const problems = $derived(full ? device.problems : urgent ? [urgent] : []);
-	const soil = $derived(numbers && !device.silent ? device.soil : null);
+	const soil = $derived(full && !device.silent ? device.soil : null);
 	const climate = $derived(
 		SOIL_FIELDS.filter(
 			({ key }) => soil && (key === 'humidity' || key === 'temperature') && isMeasured(key, soil)
@@ -53,7 +53,7 @@
 			<Icon name="device" />
 		</span>
 		<div class="min-w-0 flex-1 leading-snug">
-			<h2 class="text-xl font-bold break-words">{device.name}</h2>
+			<h2 class="text-xl font-bold break-words">{device.name}{place && ` di ${place}`}</h2>
 			<p>
 				{#if device.unknown}
 					Keadaannya belum bisa dibaca. Coba lagi nanti.

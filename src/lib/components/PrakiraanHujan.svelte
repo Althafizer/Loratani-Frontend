@@ -2,6 +2,7 @@
 	import { onMount, type Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import {
+		DESA_LANGSUNG,
 		DesaGandaError,
 		judulHujan,
 		kunciDesa,
@@ -14,26 +15,16 @@
 		saranUrea,
 		UMUR_LAMA_JAM,
 		waktuDibuat,
-		type Hari,
-		type HujanDesa
+		type Hari
 	} from '#lib/cuaca.ts';
 	import type { Zone } from '#lib/types.ts';
 	import IkonHujan from './IkonHujan.svelte';
 
-	/** Zona yang sedesa digabung, jadi beranda cukup mengirim semua zonanya. */
-	let {
-		zones,
-		onprakiraan
-	}: {
-		zones: Zone[];
-		/** Prakiraan tiap desa yang tampil, untuk kepala beranda, bacaan, dan pesan WhatsApp. */
-		onprakiraan?: (daftar: HujanDesa[]) => void;
-	} = $props();
+	/** Zona yang sedesa digabung. Judulnya, `#judul-hujan`, ditulis halaman. */
+	let { zones }: { zones: Zone[] } = $props();
 
 	const NAMA_HARI = ['Hari ini', 'Besok', 'Lusa'] as const;
 	const JAM_MS = 3_600_000;
-	/** Sampai sebanyak ini semua desa langsung tampil, supaya hujan lebat di desa kedua tidak luput. */
-	const DESA_LANGSUNG = 3;
 
 	/** Nol di server dan sebelum halaman hidup: BMKG hanya dipanggil dari browser. */
 	let kini = $state(0);
@@ -50,23 +41,6 @@
 	const banyak = $derived(desa.length > DESA_LANGSUNG);
 
 	const tampil = $derived(banyak && !semua ? desa.slice(0, 1) : desa);
-
-	$effect(() => {
-		if (!kini || !onprakiraan) return;
-		const saat = kini;
-		let usang = false;
-		const janji = tampil.map(async ([, [zone]]) => ({
-			desa: zone.desa,
-			hari: ringkasHujan(await prakiraanZona(zone, saat), saat)
-		}));
-		// Desa yang gagal dilewati; kartunya sudah menjelaskan kegagalannya.
-		void Promise.allSettled(janji).then((hasil) => {
-			if (!usang) onprakiraan(hasil.flatMap((h) => (h.status === 'fulfilled' ? [h.value] : [])));
-		});
-		return () => {
-			usang = true;
-		};
-	});
 
 	const segarkan = () => document.hidden || (kini = Date.now());
 
@@ -146,8 +120,6 @@
 {/snippet}
 
 <section class="@container flex flex-col gap-4 card" aria-labelledby="judul-hujan">
-	<h2 id="judul-hujan" class="scroll-mt-6 text-xl font-bold">Prakiraan hujan</h2>
-
 	<!-- Tanpa ini halaman menulis "Memuat" selamanya bila JavaScript mati. -->
 	<noscript>
 		<p>Prakiraan hujan tidak bisa tampil karena JavaScript di browser ini mati.</p>
@@ -160,7 +132,7 @@
 		>
 			<div class="wrap-anywhere">
 				{#if desa.length > 1}
-					<h3 class="text-lg font-bold">{daftarNama.format(petak.map(({ name }) => name))}</h3>
+					<h2 class="text-lg font-bold">{daftarNama.format(petak.map(({ name }) => name))}</h2>
 				{/if}
 				<p class="text-sm text-muted">{petak[0].desa}, Kecamatan {petak[0].kecamatan}</p>
 			</div>

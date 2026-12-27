@@ -11,7 +11,7 @@
 	let { data, form }: PageProps = $props();
 </script>
 
-<svelte:head><title>Ubah musim tanam · Loratani</title></svelte:head>
+<svelte:head><title>Ubah musim tanam | Loratani</title></svelte:head>
 
 <div class="split">
 	<PageHeader

@@ -19,7 +19,7 @@
 			: '-';
 </script>
 
-<svelte:head><title>Akun · Admin Loratani</title></svelte:head>
+<svelte:head><title>Akun | Admin Loratani</title></svelte:head>
 
 <div class="flex flex-wrap items-end justify-between gap-4">
 	<div class="flex flex-col gap-1">

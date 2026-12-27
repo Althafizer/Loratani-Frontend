@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import Badge from '#lib/components/Badge.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import PageHeader from '#lib/components/PageHeader.svelte';
 	import { daysBetween, formatDate } from '#lib/date.ts';
 	import { seasonStatus } from '#lib/season.ts';
 	import type { PageProps } from './$types';
@@ -14,11 +15,9 @@
 	} as const;
 </script>
 
-<svelte:head><title>Musim tanam · Loratani</title></svelte:head>
+<svelte:head><title>Musim tanam | Loratani</title></svelte:head>
 
-<header class="px-5 pt-5 lg:px-0 lg:pt-8">
-	<h1 class="text-3xl font-bold lg:text-4xl">Musim tanam</h1>
-</header>
+<PageHeader back={resolve('/(app)/(tab)/sawah')} backLabel="Sawah" title="Musim tanam" tab />
 
 <main class="flex flex-col gap-5 px-5 pt-4 lg:gap-7 lg:px-0 lg:pt-6">
 	{#if data.periods.length === 0}
@@ -44,7 +43,7 @@
 					</dl>
 					<div class="mt-auto grid grid-cols-2 gap-2.5 pt-1">
 						<a
-							href={resolve(`/(app)?musim=${period.id}`)}
+							href={resolve(`/(app)/(tab)/sawah?musim=${period.id}`)}
 							class="btn-outline px-2.5"
 							aria-label="Lihat petak {period.name}"
 						>
