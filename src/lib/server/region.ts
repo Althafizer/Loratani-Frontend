@@ -1,6 +1,5 @@
 import type { RequestEvent } from '@sveltejs/kit';
 import type { Region, RegionLevel } from '#lib/region.ts';
-import { ApiError } from './api.ts';
 import { userApi } from './session.ts';
 
 interface Row {
@@ -54,7 +53,7 @@ async function backendRegions(event: Event, level: RegionLevel, code: string): P
 async function publicRegions(level: RegionLevel, code: string): Promise<Region[]> {
 	const parent = code && `/${code.match(/\d\d/g)!.join('.')}`;
 	const response = await fetch(`https://wilayah.id/api/${SOURCES[level].path}${parent}.json`, {
-		signal: AbortSignal.timeout(5000)
+		signal: AbortSignal.timeout(3000)
 	});
 	if (!response.ok) throw new Error(`wilayah.id menjawab ${response.status}`);
 	const { data } = (await response.json()) as { data: Region[] };
@@ -67,23 +66,11 @@ export async function getRegions(
 	level: RegionLevel,
 	parentCode: string
 ): Promise<Region[]> {
-	let regions: Region[] = [];
-	let problem: ApiError | undefined;
-	try {
-		regions = await backendRegions(event, level, parentCode);
-	} catch (err) {
-		if (!(err instanceof ApiError)) throw err;
-		problem = err;
-	}
-	if (regions.length === 0) {
-		// Backend mengambil daftarnya dari layanan berkunci, yang bisa mati tanpa kunci atau kuota.
-		console.error(`Daftar ${level} dari backend kosong`, problem?.status, problem?.message);
-		try {
-			regions = await publicRegions(level, parentCode);
-		} catch (err) {
-			console.error('Daftar wilayah cadangan gagal', err);
-			if (problem) throw problem;
-		}
-	}
+	// Isinya sama, tetapi backend butuh 4 sampai 6 detik per daftar karena meneruskannya ke layanan lain.
+	let regions = await publicRegions(level, parentCode).catch((err: unknown) => {
+		console.error('wilayah.id gagal, memakai daftar dari backend', err);
+		return [];
+	});
+	if (regions.length === 0) regions = await backendRegions(event, level, parentCode);
 	return regions.sort((a, b) => a.name.localeCompare(b.name, 'id'));
 }
