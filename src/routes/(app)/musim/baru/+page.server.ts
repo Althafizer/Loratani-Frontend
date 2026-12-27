@@ -16,6 +16,6 @@ export const actions = {
 		} catch (err) {
 			return fail(503, { values, problem: saveProblem(err) });
 		}
-		redirect(303, `/?musim=${period.id}`);
+		redirect(303, `/sawah?musim=${period.id}`);
 	}
 } satisfies Actions;

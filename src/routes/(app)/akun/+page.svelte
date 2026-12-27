@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import Icon from '#lib/components/Icon.svelte';
 	import InstallCard from '#lib/components/InstallCard.svelte';
+	import PageHeader from '#lib/components/PageHeader.svelte';
 	import TextSize from '#lib/components/TextSize.svelte';
 	import { initialsOf, ROLES } from '#lib/user.ts';
 	import type { PageProps } from './$types';
@@ -10,11 +11,9 @@
 	let { data }: PageProps = $props();
 </script>
 
-<svelte:head><title>Akun · Loratani</title></svelte:head>
+<svelte:head><title>Akun | Loratani</title></svelte:head>
 
-<header class="px-5 pt-5 lg:px-0 lg:pt-8">
-	<h1 class="text-3xl font-bold lg:text-4xl">Akun</h1>
-</header>
+<PageHeader back={resolve('/(app)/(tab)')} backLabel="Beranda" title="Akun" tab />
 
 <main
 	class="flex flex-col gap-5 px-5 pt-4 md:grid md:grid-cols-2 md:items-start lg:gap-7 lg:px-0 lg:pt-6"
@@ -62,6 +61,6 @@
 	</section>
 
 	<p class="text-center text-sm text-muted md:col-span-2 lg:text-left">
-		Loratani · prototipe Kelompok 3
+		Loratani, prototipe Kelompok 3
 	</p>
 </main>

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
 	deviceOf,
+	devicesSummary,
 	sinceLabel,
 	typedSoil,
 	urgentProblem,
@@ -66,6 +67,21 @@ test('layanan alat yang mati tidak dibaca sebagai alat yang rusak', () => {
 	const device = deviceOf(node, null, guides as Guides, NOW);
 	assert.deepEqual([device.unknown, device.silent, device.usable], [true, false, false]);
 	assert.equal(deviceOf({ ...node, simulator_id: 9 }, null, guides as Guides, NOW).unknown, true);
+});
+
+test('keadaan semua alat dalam satu kalimat', () => {
+	const weak = read({ masalah: ['BATERAI_LEMAH'] });
+	const unknown = deviceOf(node, null, guides as Guides, NOW);
+	const texts = (...lists: Parameters<typeof devicesSummary>[0]) => devicesSummary(lists).text;
+	assert.equal(texts([read()], []), 'Alat 1 mengirim angka');
+	assert.equal(texts([read()], [read()]), 'Semua alat mengirim angka');
+	assert.equal(texts([read()], [weak]), 'Alat 1: baterai alat hampir habis');
+	assert.equal(texts([weak], [weak]), '2 alat perlu diperiksa');
+	// Daftar yang gagal dibaca tidak boleh terbaca sebagai alat yang sehat atau tidak ada.
+	for (const lists of [[null], [[read()], null], [[unknown]]]) {
+		assert.equal(devicesSummary(lists).text, 'Keadaan alat belum bisa dibaca');
+	}
+	assert.equal(texts([], []), 'Belum ada alat yang terpasang');
 });
 
 test('waktu kirim terakhir', () => {

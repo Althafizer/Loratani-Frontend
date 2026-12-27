@@ -11,7 +11,7 @@
 	const days = $derived(daysBetween(start, harvest ?? today));
 	const label = $derived(
 		harvest
-			? `hari · dipanen ${formatDate(harvest)}`
+			? `hari, dipanen ${formatDate(harvest)}`
 			: days < 0
 				? 'hari lagi ditanam'
 				: 'hari setelah tanam'

@@ -11,7 +11,7 @@
 	const values = $derived(form?.values ?? data.profile);
 </script>
 
-<svelte:head><title>Ubah data diri · Loratani</title></svelte:head>
+<svelte:head><title>Ubah data diri | Loratani</title></svelte:head>
 
 <div class="split">
 	<PageHeader back={resolve('/(app)/akun')} backLabel="Akun" title="Ubah data diri" />

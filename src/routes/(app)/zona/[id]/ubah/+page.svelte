@@ -13,7 +13,7 @@
 	const zone = $derived(data.zone);
 </script>
 
-<svelte:head><title>Ubah {zone.name} · Loratani</title></svelte:head>
+<svelte:head><title>Ubah {zone.name} | Loratani</title></svelte:head>
 
 <PageHeader
 	back={resolve('/(app)/zona/[id]', { id: zone.id })}

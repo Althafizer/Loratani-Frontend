@@ -5,6 +5,7 @@ import { beforeEach, test } from 'node:test';
 import {
 	bacaPrakiraan,
 	barisHujan,
+	hujanZona,
 	cocokkanWilayah,
 	DesaGandaError,
 	judulHujan,
@@ -473,4 +474,14 @@ test('ejaan Yogyakarta yang berbeda tetap satu provinsi', () => {
 			['34']
 		);
 	}
+});
+
+test('ringkasan tiap desa sekali saja, dan desa yang gagal dilewati', async () => {
+	const kosong = { ...zona(), desa: '' };
+	const daftar = await hujanZona([zona(), kosong, zona('BINONG'), zona('Kihiyang')], kini);
+	assert.deepEqual(
+		daftar.map(({ desa, hari }) => [desa.toLowerCase(), hari.length]),
+		[['binong', 3]]
+	);
+	assert.equal(panggilan.filter((alamat) => alamat.startsWith('https:')).length, 1);
 });

@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import { box } from './iso.ts';
 import {
 	advisedNow,
+	assess,
+	byUrgency,
 	farmSentence,
 	inPlotWords,
 	plotStatus,
@@ -31,6 +33,17 @@ test('urutan tugas: pH bermasalah, saran lain, ukur ulang, belum pernah diukur',
 	assert.equal(taskOf(acid, SEASON, TODAY, none)?.tool, 'dolomit');
 	assert.equal(taskOf(acid, SEASON, TODAY, (id) => id === 'Tambahkan dolomit')?.title, 'Cek daun');
 	assert.equal(taskOf(empty, { ...SEASON, start_date: '2999-01-01' }, TODAY, none), undefined);
+});
+
+test('petak yang tanahnya bermasalah tetap di atas selama ditunggu', () => {
+	const names = (mark?: 'selesai') =>
+		byUrgency(
+			[harvested, empty, old, healthy, acid].map((item) =>
+				assess({ ...item, devices: [] }, SEASON, TODAY, () => mark)
+			)
+		).map(({ plot: { name } }) => name);
+	assert.deepEqual(names(), ['B', 'A', 'C', 'D', 'E']);
+	assert.deepEqual(names('selesai'), ['B', 'C', 'D', 'E', 'A']);
 });
 
 test('catatan harian dari alat tetap memakai saran selama keadaan pH-nya sama', () => {

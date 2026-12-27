@@ -13,7 +13,7 @@
 	const wrong = $derived(form && 'wrong' in form);
 </script>
 
-<svelte:head><title>Masuk · Loratani</title></svelte:head>
+<svelte:head><title>Masuk | Loratani</title></svelte:head>
 
 <header class="flex flex-col gap-4 px-5 pt-8 lg:pt-0">
 	<Logo size={52} />

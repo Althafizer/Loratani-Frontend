@@ -35,9 +35,7 @@
 
 <!-- Satu petak dalam daftar ringkas. Seluruh barisnya bisa dipencet. -->
 <a
-	href={task?.measure
-		? resolve('/(app)/zona/[id]/catat', { id: plot.id })
-		: resolve(task ? '/(app)/zona/[id]#saran' : '/(app)/zona/[id]', { id: plot.id })}
+	href={resolve('/(app)/zona/[id]', { id: plot.id })}
 	class="mx-2 my-1 flex min-h-19 items-center gap-3.5 rounded-2xl px-3 py-2.5 hover:bg-selected focus-visible:-outline-offset-3"
 >
 	<span

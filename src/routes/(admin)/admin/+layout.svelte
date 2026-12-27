@@ -28,7 +28,7 @@
 			>
 				<Icon name="users" />Akun
 			</a>
-			<a href={resolve('/(app)')} class={item}><Icon name="home" />Aplikasi petani</a>
+			<a href={resolve('/(app)/(tab)')} class={item}><Icon name="home" />Aplikasi petani</a>
 			<form
 				method="POST"
 				action="{resolve('/(app)/akun')}?/keluar"

@@ -16,7 +16,7 @@
 	let now = $derived(data.now);
 </script>
 
-<svelte:head><title>Alat {zone.name} · Loratani</title></svelte:head>
+<svelte:head><title>Alat {zone.name} | Loratani</title></svelte:head>
 
 <DevicePoll active={!!data.devices} bind:now />
 <PageHeader
@@ -31,7 +31,7 @@
 		<Alert>Daftar alat belum bisa dibuka. Coba lagi beberapa saat lagi.</Alert>
 	{:else}
 		{#each data.devices as device (device.id)}
-			<DeviceCard {device} {now} full>
+			<DeviceCard {device} {now}>
 				<Form action="?/lepas" done="Alat dilepas dari petak ini">
 					{#snippet children(sending)}
 						<input type="hidden" name="device_node_id" value={device.id} />
@@ -52,7 +52,7 @@
 				<h2 class="text-xl font-bold">
 					{data.devices.length > 0 ? 'Tambah alat lain' : 'Alat mana yang dipasang di petak ini?'}
 					{#if data.others.some(({ simulated }) => simulated)}
-						<span class="text-base font-normal text-muted">· data simulasi</span>
+						<span class="text-base font-normal text-muted">(data simulasi)</span>
 					{/if}
 				</h2>
 				{#if data.others.length === 0}

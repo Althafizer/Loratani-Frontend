@@ -6,7 +6,7 @@
 	const lost = $derived(page.status === 404);
 </script>
 
-<svelte:head><title>Terjadi masalah · Loratani</title></svelte:head>
+<svelte:head><title>Terjadi masalah | Loratani</title></svelte:head>
 
 <main
 	class="mx-auto flex min-h-dvh max-w-[480px] flex-col items-center justify-center gap-4 px-5 text-center"
@@ -30,7 +30,7 @@
 		<a href={page.url.href} data-sveltekit-reload class="mt-2 btn-primary">Coba lagi</a>
 	{/if}
 	<a
-		href={resolve('/(app)')}
+		href={resolve('/(app)/(tab)')}
 		data-sveltekit-reload
 		class={lost ? 'mt-2 btn-primary' : 'btn-outline'}
 	>

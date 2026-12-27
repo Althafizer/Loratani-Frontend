@@ -290,6 +290,21 @@ export function prakiraanZona(zona: RegionNames, kini = Date.now()): Promise<Pra
 /** Untuk tombol "Coba lagi": permintaan berikutnya selalu dikirim. */
 export const lupakanPrakiraan = (zona: RegionNames) => void ingatan.delete(kunciDesa(zona));
 
+/** Bila desanya lebih dari ini, sisanya baru diminta ke BMKG setelah petani menekan tombolnya. */
+export const DESA_LANGSUNG = 3;
+
+/** Prakiraan tiap desa untuk ringkasan, bacaan, dan pesan WhatsApp. Desa yang gagal dilewati. */
+export async function hujanZona(zona: RegionNames[], kini = Date.now()): Promise<HujanDesa[]> {
+	const desa = new Map(zona.filter(lokasiLengkap).map((z) => [kunciDesa(z), z]));
+	const hasil = await Promise.allSettled(
+		[...desa.values()].slice(0, DESA_LANGSUNG).map(async (z) => ({
+			desa: z.desa,
+			hari: ringkasHujan(await prakiraanZona(z, kini), kini)
+		}))
+	);
+	return hasil.flatMap((h) => (h.status === 'fulfilled' ? [h.value] : []));
+}
+
 /** Menurut sebutan sehari-hari: jam 10 pagi, jam 2 siang, jam 6 sore. */
 const BAGIAN = ['dini hari', 'pagi', 'siang', 'sore', 'malam'];
 const bagianKe = (jam: number) => (jam < 4 ? 0 : jam < 11 ? 1 : jam < 15 ? 2 : jam < 19 ? 3 : 4);
@@ -397,9 +412,8 @@ export function judulHujan(hari: Hari[]): string {
 }
 
 /**
- * Satu baris untuk kepala beranda: hujan hari ini, atau besok. Kosong bila keduanya kering. Kalimatnya
- * pendek supaya tetap sebaris di 360 px dengan huruf besar; rinciannya di kartu prakiraan. Nama desa
- * hanya ditulis bila petaknya di beberapa desa.
+ * Satu baris untuk Beranda: hujan hari ini, atau besok. Kosong bila keduanya kering. Rinciannya di
+ * tab Hujan. Nama desa hanya ditulis bila petaknya di beberapa desa.
  */
 export function barisHujan(daftar: HujanDesa[]): string {
 	for (const i of [0, 1]) {

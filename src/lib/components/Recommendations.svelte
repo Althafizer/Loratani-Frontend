@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { CAUTION } from '#lib/condition.ts';
 	import { formatShort } from '#lib/date.ts';
 	import { REASONS, type Mark, type Marks } from '#lib/marks.svelte.ts';
 	import { markedNote } from '#lib/plot.ts';
@@ -78,22 +77,19 @@
 <div bind:this={list} class="contents">
 	{#each open as item, i (item.id)}
 		{@const terms = termNotes(item.description)}
-		<article class="relative flex flex-col gap-3 card held:*:invisible">
+		<article class="@container relative flex flex-col gap-3 card held:*:invisible">
 			<p class="absolute inset-0 hidden place-items-center font-semibold held:visible! held:grid">
 				Memuat saran…
 			</p>
-			<p class="text-sm font-semibold text-muted">
-				Saran AI · dari pengukuran {formatShort(date)}
-			</p>
-			<h2 tabindex="-1" class="text-2xl leading-tight font-bold break-words outline-none">
-				{item.title}
-			</h2>
+			<div>
+				<h3 tabindex="-1" class="text-2xl leading-tight font-bold break-words outline-none">
+					{item.title}
+				</h3>
+				<p class="pt-1 text-sm text-muted">Dari pengukuran {formatShort(date)}</p>
+			</div>
 			<p class="break-words whitespace-pre-line">{item.description}</p>
 			{#if terms}<p class="text-sm text-muted">{terms}</p>{/if}
-			{#if i === 0}
-				<p class="text-sm text-muted">Saran AI bisa keliru. {CAUTION}</p>
-			{/if}
-			<div class="flex flex-col gap-3 pt-1 sm:flex-row md:flex-col xl:flex-row">
+			<div class="mt-auto flex flex-col gap-3 pt-1 @sm:flex-row">
 				<button
 					type="button"
 					class={primary && i === 0 ? 'btn-primary' : 'btn-outline'}
@@ -129,7 +125,7 @@
 	<form class="flex flex-col gap-4" onsubmit={saveReason}>
 		<div>
 			<h2 class="text-2xl font-bold">Kenapa tidak cocok?</h2>
-			<p class="text-sm break-words text-muted">{selected?.title} · {zone.name}</p>
+			<p class="text-sm break-words text-muted">{zone.name}: {selected?.title}</p>
 		</div>
 		<div class="flex flex-col gap-2.5">
 			{#each REASONS as reason (reason)}

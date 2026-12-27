@@ -10,6 +10,7 @@
 	import PhBadge from '#lib/components/PhBadge.svelte';
 	import Recommendations from '#lib/components/Recommendations.svelte';
 	import {
+		CAUTION,
 		formatNumber,
 		freshRecommendations,
 		leafLabel,
@@ -28,19 +29,20 @@
 	let { data, form }: PageProps = $props();
 	const zone = $derived(data.zone);
 	const condition = $derived(data.condition);
+	const advice = $derived(freshRecommendations(condition));
 	const age = $derived(daysBetween(data.period.start_date, condition.input_date));
 	// svelte-ignore state_referenced_locally
 	const marks = new Marks(data.userId);
 </script>
 
-<svelte:head><title>Catatan {formatDate(condition.input_date)} · Loratani</title></svelte:head>
+<svelte:head><title>Catatan {formatDate(condition.input_date)} | Loratani</title></svelte:head>
 
 <AiPoll active={data.waiting} />
 <PageHeader
 	back={resolve('/(app)/zona/[id]', { id: zone.id })}
 	backLabel={zone.name}
 	title="Catatan {formatDate(condition.input_date)}"
-	subtitle={age < 0 ? zone.name : `${zone.name} · ${age} hari setelah tanam`}
+	subtitle={age < 0 ? zone.name : `${zone.name}, ${age} hari setelah tanam`}
 />
 
 <main
@@ -50,12 +52,13 @@
 	<div class="flex flex-col gap-5">
 		{#if form?.problem}<Alert>{inPlotWords(form.problem)}</Alert>{/if}
 		<AiState {condition} harvested={zone.harvest_date !== null} />
-		<Recommendations
-			items={freshRecommendations(condition)}
-			date={condition.input_date}
-			{zone}
-			{marks}
-		/>
+		{#if advice.length > 0}
+			<div>
+				<h2 class="text-xl font-bold">Saran dari catatan ini</h2>
+				<p class="text-sm text-muted">Dibuat AI dan bisa keliru. {CAUTION}</p>
+			</div>
+			<Recommendations items={advice} date={condition.input_date} {zone} {marks} />
+		{/if}
 	</div>
 
 	<div class="flex flex-col gap-5">

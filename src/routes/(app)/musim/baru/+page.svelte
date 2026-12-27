@@ -9,7 +9,7 @@
 	let { form }: PageProps = $props();
 </script>
 
-<svelte:head><title>Mulai musim tanam · Loratani</title></svelte:head>
+<svelte:head><title>Mulai musim tanam | Loratani</title></svelte:head>
 
 <div class="split">
 	<PageHeader

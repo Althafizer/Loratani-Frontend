@@ -9,11 +9,11 @@
 	let { data, form }: PageProps = $props();
 </script>
 
-<svelte:head><title>Tambah petak · Loratani</title></svelte:head>
+<svelte:head><title>Tambah petak | Loratani</title></svelte:head>
 
 <PageHeader
-	back={resolve(`/(app)?musim=${data.period.id}`)}
-	backLabel="Beranda"
+	back={resolve(`/(app)/(tab)/sawah?musim=${data.period.id}`)}
+	backLabel="Sawah"
 	title="Tambah petak"
 	subtitle={data.period.name}
 />

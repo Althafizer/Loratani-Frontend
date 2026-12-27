@@ -7,16 +7,22 @@
 	import Form from '#lib/components/Form.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
+	import PhaseFigure from '#lib/components/PhaseFigure.svelte';
 	import PlantAge from '#lib/components/PlantAge.svelte';
 	import { leafLabel, PHASE_NOTES, PHASES, SYMPTOMS } from '#lib/condition.ts';
 	import { daysBetween, formatDate } from '#lib/date.ts';
-	import { inPlotWords } from '#lib/plot.ts';
+	import { inPlotWords, plotLook } from '#lib/plot.ts';
+	import type { Phase } from '#lib/types.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	const zone = $derived(data.zone);
 	const period = $derived(data.period);
 	const planted = $derived(period.start_date <= data.today);
+	const stage = $derived(
+		plotLook({ ...zone, conditions: data.conditions }, period, data.today).growth.stage
+	);
+	const PHASE_LIST = Object.keys(PHASES) as Phase[];
 	const look = $derived(
 		zone.harvest_date
 			? ({ label: 'Sudah panen', tone: 'none', icon: 'harvest' } as const)
@@ -26,13 +32,13 @@
 	);
 </script>
 
-<svelte:head><title>Musim tanam {zone.name} · Loratani</title></svelte:head>
+<svelte:head><title>Padi dan panen {zone.name} | Loratani</title></svelte:head>
 
 <PageHeader
 	back={resolve('/(app)/zona/[id]', { id: zone.id })}
 	backLabel={zone.name}
-	title="Musim dan panen"
-	subtitle="{zone.name} · {period.name}"
+	title="Padi dan panen"
+	subtitle="{zone.name}, {period.name}"
 />
 
 <main class="flex flex-col gap-5 px-5 pt-2 md:grid md:grid-cols-2 md:items-start lg:gap-7 lg:px-0">
@@ -43,6 +49,31 @@
 				<Badge tone={look.tone} icon={look.icon}>{look.label}</Badge>
 			</div>
 			<PlantAge start={period.start_date} harvest={zone.harvest_date} today={data.today} large />
+			{#if stage !== 'panen' && stage !== 'lahan'}
+				<div>
+					<ul class="flex flex-col gap-1.5">
+						{#each PHASE_LIST as phase (phase)}
+							<li
+								class={[
+									'flex items-center gap-3 rounded-2xl border-2 py-1.5 pr-3 pl-2 leading-snug',
+									phase === stage ? 'border-forest bg-selected' : 'border-transparent'
+								]}
+							>
+								<span class="w-14 shrink-0"><PhaseFigure {phase} /></span>
+								<span>
+									<b>{PHASES[phase]}{phase === stage ? ' (sekarang)' : ''}</b>
+									<span class="block">{PHASE_NOTES[phase]}</span>
+								</span>
+							</li>
+						{/each}
+					</ul>
+					<p class="pt-2 text-sm text-muted">
+						{data.conditions.at(0)?.phase === stage
+							? 'Fasenya dari catatan Anda.'
+							: 'Fasenya diperkirakan dari tanggal panen.'}
+					</p>
+				</div>
+			{/if}
 			<dl class="flex flex-col gap-3 border-t border-divider pt-4">
 				{#each [['Ditanam', formatDate(period.start_date)], ['Perkiraan panen', formatDate(period.end_date)], ['Varietas (jenis padi)', zone.variety]] as [name, value] (name)}
 					<div>
@@ -116,7 +147,7 @@
 									)} hari
 								</span>
 								<span class="text-sm text-muted">
-									Daun {leafLabel(condition.leaf_color).toLowerCase() || '-'} · {condition.leaf_condition
+									Daun {leafLabel(condition.leaf_color).toLowerCase() || '-'}. {condition.leaf_condition
 										.map((symptom) => SYMPTOMS[symptom])
 										.join(', ')}
 								</span>

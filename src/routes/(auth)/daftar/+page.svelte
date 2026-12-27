@@ -12,7 +12,7 @@
 	const errors = $derived(form && 'errors' in form ? form.errors : undefined);
 </script>
 
-<svelte:head><title>Daftar · Loratani</title></svelte:head>
+<svelte:head><title>Daftar | Loratani</title></svelte:head>
 
 <PageHeader back={resolve('/(auth)/masuk')} backLabel="Masuk" title="Buat akun baru" />
 

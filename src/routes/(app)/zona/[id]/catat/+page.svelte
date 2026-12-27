@@ -24,7 +24,7 @@
 	});
 </script>
 
-<svelte:head><title>Catat kondisi {zone.name} · Loratani</title></svelte:head>
+<svelte:head><title>Catat kondisi {zone.name} | Loratani</title></svelte:head>
 
 <PageHeader back={resolve('/(app)/zona/[id]', { id: zone.id })} backLabel={zone.name} />
 
