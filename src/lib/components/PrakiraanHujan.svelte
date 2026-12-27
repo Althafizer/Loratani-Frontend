@@ -212,7 +212,7 @@
 							{#snippet tombol()}{@render ubahLokasi(petak[0])}{/snippet}
 							{@render tanpaPrakiraan(
 								'Lokasi petak ini tidak ditemukan',
-								'Periksa lagi nama desa, kecamatan, dan kabupatennya.',
+								'Periksa lagi provinsi, kabupaten, kecamatan, dan desanya.',
 								tombol
 							)}
 						{:else}
