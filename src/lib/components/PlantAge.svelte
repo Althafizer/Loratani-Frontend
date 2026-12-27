@@ -19,7 +19,7 @@
 </script>
 
 <p class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-	<span class={['leading-none font-bold', large ? 'text-[64px]' : 'text-[44px]']}>
+	<span class={['leading-none font-bold', large ? 'text-[4rem]' : 'text-[2.75rem]']}>
 		{Math.abs(days)}
 	</span>
 	<span class={['text-muted', large && 'text-lg']}>{label}</span>

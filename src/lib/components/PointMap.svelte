@@ -1,17 +1,17 @@
 <script lang="ts">
-	import { onMount, untrack } from 'svelte';
+	import { onMount } from 'svelte';
 	import type * as Leaflet from 'leaflet';
 	import 'leaflet/dist/leaflet.css';
 	import { contains, roundPoint } from '#lib/geo.ts';
 	import { cornerMarker, createMap, toLatLng } from '#lib/map.ts';
 	import type { Point } from '#lib/types.ts';
+	import Icon from './Icon.svelte';
 
-	let { corners, initial }: { corners: Point[]; initial: Point } = $props();
+	let { corners, point = $bindable() }: { corners: Point[]; point: Point } = $props();
 
 	let container: HTMLElement;
 	let map = $state.raw<Leaflet.Map>();
 	let marker: Leaflet.Marker | undefined;
-	let point = $state.raw(untrack(() => initial));
 	let problem = $state('');
 	let locating = $state(false);
 
@@ -28,7 +28,7 @@
 		try {
 			L = await import('leaflet');
 		} catch {
-			problem = 'Peta gagal dimuat. Titik tetap di posisi awal.';
+			problem = 'Peta belum bisa dimuat. Titiknya tetap di tempat semula.';
 			return;
 		}
 		if (isGone()) return;
@@ -40,19 +40,23 @@
 			fillOpacity: 0.15,
 			interactive: false
 		}).addTo(created);
-		created.fitBounds(shape.getBounds(), { padding: [30, 30], maxZoom: 19 });
+		created.fitBounds(shape.getBounds(), {
+			paddingTopLeft: [92, 30],
+			paddingBottomRight: [30, 30],
+			maxZoom: 19
+		});
 
-		const outside = 'Titik harus di dalam garis zona.';
+		const outside = 'Titiknya harus di dalam garis kuning.';
 		marker = cornerMarker(L, point, 'Titik pengukuran').addTo(created);
 		marker.on('dragend', ({ target }) => move((target as Leaflet.Marker).getLatLng(), outside));
 		created.on('click', ({ latlng }) => move(latlng, outside));
 		created.on('locationfound', ({ latlng }) => {
 			locating = false;
-			move(latlng, 'Anda sedang di luar zona ini. Ketuk peta untuk memilih titik.');
+			move(latlng, 'Anda sedang di luar petak ini. Ketuk peta untuk memilih titiknya.');
 		});
 		created.on('locationerror', () => {
 			locating = false;
-			problem = 'Lokasi tidak ditemukan. Ketuk peta untuk memilih titik.';
+			problem = 'Lokasi HP tidak ditemukan. Ketuk peta untuk memilih titiknya.';
 		});
 		map = created;
 	}
@@ -75,11 +79,10 @@
 <div
 	bind:this={container}
 	role="group"
-	aria-label="Peta titik pengukuran"
-	class="isolate h-64 w-full rounded-[14px] bg-divider"
+	aria-label="Peta tempat ukur"
+	class="isolate h-[clamp(14rem,45dvh,22rem)] w-full rounded-2xl bg-divider"
 ></div>
-{#if problem}<p role="status" class="text-sm text-danger">{problem}</p>{/if}
+{#if problem}<p role="status" class="font-semibold text-danger">{problem}</p>{/if}
 <button type="button" class="btn-outline" disabled={!map || locating} onclick={locate}>
-	{locating ? 'Mencari lokasi…' : 'Pakai lokasi saya'}
+	<Icon name="pin" />{locating ? 'Mencari lokasi…' : 'Pakai lokasi saya sekarang'}
 </button>
-<input type="hidden" name="point" value={JSON.stringify(point)} />

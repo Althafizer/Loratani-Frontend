@@ -5,7 +5,8 @@
 	import Form from '#lib/components/Form.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import PasswordField from '#lib/components/PasswordField.svelte';
-	import { toast } from '#lib/toast.svelte.ts';
+	import Icon from '#lib/components/Icon.svelte';
+	import { SAWAH_3D } from '#lib/sawah3d.ts';
 	import type { PageProps } from './$types';
 
 	let { form }: PageProps = $props();
@@ -14,18 +15,16 @@
 
 <svelte:head><title>Masuk · Loratani</title></svelte:head>
 
-<header class="flex flex-col gap-[18px] rounded-b-[32px] bg-forest px-6 pt-14 pb-9 text-white">
-	<Logo size={64} />
-	<div class="flex flex-col gap-2">
-		<h1 class="text-[34px] leading-tight font-bold">Loratani</h1>
-		<p class="text-[17px] text-forest-soft">
-			Pantau tanah sawah dan dapatkan saran tindakan per zona.
-		</p>
+<header class="flex flex-col gap-4 px-5 pt-8 lg:pt-0">
+	<Logo size={52} />
+	<div class="flex flex-col gap-1">
+		<h1 class="text-3xl font-bold">Tahu keadaan tanah sawah Anda.</h1>
+		<p>Catat hasil ukur, lalu dapatkan saran untuk tiap petak.</p>
 	</div>
 </header>
 
-<main class="px-6 py-7">
-	<Form class="flex flex-col gap-[18px]">
+<main class="px-5 py-6">
+	<Form class="flex flex-col gap-5">
 		{#snippet children(sending)}
 			{#if wrong}
 				<Alert><b>Email atau kata sandi salah.</b> Periksa lagi, lalu coba masuk.</Alert>
@@ -48,19 +47,18 @@
 				required
 				aria-invalid={wrong ? true : undefined}
 			/>
-			<button class="mt-1.5 btn-primary" disabled={sending}>
+			<button class="mt-1 btn-primary" disabled={sending}>
 				{sending ? 'Memeriksa…' : 'Masuk'}
 			</button>
 		{/snippet}
 	</Form>
 
-	<p class="mt-6 text-center text-[15px] text-muted">
-		Belum punya akun? <a href={resolve('/(auth)/daftar')} class="font-bold text-forest underline">
-			Daftar
-		</a><br />
-		Lupa kata sandi?
-		<button type="button" class="font-bold text-forest underline" onclick={toast.comingSoon}>
-			Hubungi tim Loratani
-		</button>
-	</p>
+	<div class="mt-6 flex flex-col gap-3 border-t border-line pt-6">
+		<p>Belum punya akun?</p>
+		<a href={resolve('/(auth)/daftar')} class="btn-outline">Buat akun baru</a>
+		<a href={SAWAH_3D} rel="external" class="btn-outline">
+			<Icon name="cube" />Lihat simulasi sawah 3D
+		</a>
+		<p class="text-muted">Lupa kata sandi? Hubungi tim Loratani.</p>
+	</div>
 </main>

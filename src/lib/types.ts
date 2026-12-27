@@ -60,10 +60,7 @@ export type Symptom =
 	| 'ujung_daun_kering'
 	| 'tidak_ada_gejala';
 
-/**
- * Data tanah satu pengukuran. Sekarang diketik petani; nanti sensor cukup mengisi bentuk yang
- * sama, sehingga halaman dan grafik tidak perlu berubah.
- */
+/** Data tanah satu pengukuran, diketik petani atau diisi alat di petaknya. */
 export interface Soil {
 	ph: number;
 	humidity: number;
@@ -71,6 +68,15 @@ export interface Soil {
 	nitrogen: number;
 	fosfor: number;
 	kalium: number;
+}
+
+/** Alat ukur di tiang sawah yang terdaftar di backend. */
+export interface DeviceNode {
+	id: string;
+	name: string;
+	description: string | null;
+	/** Nomor alat ini di `LORATANI_DEVICE_URL`. */
+	simulator_id: number;
 }
 
 export interface Recommendation {
@@ -84,6 +90,8 @@ export interface Recommendation {
 export interface Condition extends Soil {
 	id: string;
 	zone_id: string;
+	/** Alat asal angkanya; kosong bila diketik petani. */
+	device_node_id?: string | null;
 	/** Tanggal pengukuran, YYYY-MM-DD. */
 	input_date: string;
 	coordinate: { lat: number; lng: number };

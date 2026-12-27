@@ -1,4 +1,4 @@
-import { LEAF_COLORS, PHASES, SOIL_FIELDS, SYMPTOMS } from '#lib/condition.ts';
+import { LEAF_COLORS, PHASES, SOIL_FIELDS, SYMPTOMS, UNMEASURED } from '#lib/condition.ts';
 import { formatDate, isDate } from '#lib/date.ts';
 import { contains, parsePoints, roundPoint } from '#lib/geo.ts';
 import type { Point, Soil, Symptom } from '#lib/types.ts';
@@ -51,8 +51,8 @@ export function readConditionForm(
 		errors.leaf_condition = '"Tidak ada gejala" tidak bisa digabung dengan gejala lain.';
 
 	const soil = {} as Soil;
-	for (const { key, min, max } of SOIL_FIELDS) {
-		const number = parseNumber(values.soil[key]);
+	for (const { key, min, max, optional } of SOIL_FIELDS) {
+		const number = optional && !values.soil[key] ? UNMEASURED : parseNumber(values.soil[key]);
 		if (number === null) errors[key] = 'Isi angka tanpa titik ribuan, contoh: 6,3 atau 1200.';
 		else if (number < min || number > max) errors[key] = `Harus antara ${min} dan ${max}.`;
 		else soil[key] = number;

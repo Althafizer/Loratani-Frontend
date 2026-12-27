@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { HTMLInputAttributes } from 'svelte/elements';
+	import { inPlotWords } from '#lib/plot.ts';
 
 	let {
 		label,
@@ -27,5 +28,5 @@
 		aria-describedby={error ? `${id}-error` : undefined}
 		class="field"
 	/>
-	{#if error}<p id="{id}-error" class="text-sm text-danger">{error}</p>{/if}
+	{#if error}<p id="{id}-error" class="font-semibold text-danger">{inPlotWords(error)}</p>{/if}
 </div>

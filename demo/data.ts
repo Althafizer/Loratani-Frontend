@@ -1,5 +1,14 @@
 import { addDays, todayWib } from '../src/lib/date.ts';
-import type { Condition, Period, Phase, Profile, Symptom, Zone } from '../src/lib/types.ts';
+import type { DeviceState } from '../src/lib/device.ts';
+import type {
+	Condition,
+	DeviceNode,
+	Period,
+	Phase,
+	Profile,
+	Symptom,
+	Zone
+} from '../src/lib/types.ts';
 
 /** Kata sandi semua akun contoh. Hanya berlaku di backend tiruan. */
 export const PASSWORD = 'demo12345';
@@ -66,36 +75,42 @@ export function sampleAdvice(condition: Pick<Condition, 'ph' | 'leaf_condition'>
 	return items;
 }
 
-/** Beberapa wilayah contoh saja. Kodenya buatan, bukan kode resmi. */
-const REGION_TREE: Record<string, Record<string, Record<string, string[]>>> = {
-	'Jawa Barat': {
-		'Kabupaten Subang': {
-			Binong: ['Binong', 'Citrajaya', 'Kihiyang'],
-			Pagaden: ['Gunungsari', 'Pagaden']
-		},
-		'Kabupaten Bogor': { Cibinong: ['Pabuaran', 'Pondok Rajeg'] }
-	},
-	'Jawa Tengah': { 'Kabupaten Demak': { Demak: ['Bintoro', 'Kalikondang'] } }
+/** Beberapa wilayah contoh saja, dengan kode resminya agar prakiraan hujan BMKG tetap tampil. */
+const REGION_NAMES: Record<string, string> = {
+	'32': 'Jawa Barat',
+	'3213': 'Kabupaten Subang',
+	'321308': 'Binong',
+	'3213082001': 'Cicadas',
+	'3213082002': 'Kihiyang',
+	'3213082003': 'Binong',
+	'3213082004': 'Kediri',
+	'3213082010': 'Citrajaya',
+	'321307': 'Pagaden',
+	'3213072011': 'Pagaden',
+	'3213072015': 'Gunungsari',
+	'3201': 'Kabupaten Bogor',
+	'320101': 'Cibinong',
+	'3201011001': 'Pondok Rajeg',
+	'3201011012': 'Pabuaran',
+	'33': 'Jawa Tengah',
+	'3321': 'Kabupaten Demak',
+	'332111': 'Demak',
+	'3321111018': 'Bintoro',
+	'3321112012': 'Kalikondang'
 };
 
 /** Bentuk datar seperti jawaban `/regional/*`: kode anak diawali kode induknya. */
-export const REGIONS: { list: string; kode: string; nama: string }[] = [];
-const twoDigits = (index: number) => String(index + 1).padStart(2, '0');
-Object.entries(REGION_TREE).forEach(([province, regencies], a) => {
-	const provinceCode = twoDigits(a);
-	REGIONS.push({ list: 'provinces', kode: provinceCode, nama: province });
-	Object.entries(regencies).forEach(([regency, districts], b) => {
-		const regencyCode = provinceCode + twoDigits(b);
-		REGIONS.push({ list: 'regencies', kode: regencyCode, nama: regency });
-		Object.entries(districts).forEach(([district, villages], c) => {
-			const districtCode = regencyCode + twoDigits(c);
-			REGIONS.push({ list: 'districts', kode: districtCode, nama: district });
-			villages.forEach((nama, d) => {
-				REGIONS.push({ list: 'villages', kode: `${districtCode}10${twoDigits(d)}`, nama });
-			});
-		});
-	});
-});
+const LIST_BY_DIGITS: Record<number, string> = {
+	2: 'provinces',
+	4: 'regencies',
+	6: 'districts',
+	10: 'villages'
+};
+export const REGIONS = Object.entries(REGION_NAMES).map(([kode, nama]) => ({
+	list: LIST_BY_DIGITS[kode.length],
+	kode,
+	nama
+}));
 
 const SAMPLE_REGION = {
 	provinsi: 'Jawa Barat',
@@ -105,6 +120,52 @@ const SAMPLE_REGION = {
 };
 /** Zona yang dibuat sebelum lokasi diminta. */
 const NO_REGION = { provinsi: '', kabupaten: '', kecamatan: '', desa: '' };
+
+const DEVICES: DeviceNode[] = [
+	'Dekat pintu air',
+	'Di sebelah gubuk',
+	'Cadangan, disimpan di rumah',
+	'Rusak, menunggu teknisi'
+].map((description, i) => ({
+	id: id(6, i + 1),
+	name: `Node ${i + 1}`,
+	description,
+	simulator_id: i + 1
+}));
+
+/** Tiruan jawaban simulator alat. Angkanya bergerak pelan supaya terlihat hidup. */
+export function deviceState(now = Date.now()): DeviceState {
+	const ts = Math.floor(now / 30_000) * 30;
+	const wave = (i: number, size: number, digits: number) =>
+		Number((Math.sin(ts / 240 + i * 2) * size).toFixed(digits));
+	const values = [
+		{ ph: 4.9, lembap: 62, suhu: 28.4, n: 38, p: 20, k: 92, masalah: [], diam: false },
+		{
+			ph: 5.8,
+			lembap: 57,
+			suhu: 28.9,
+			n: 41,
+			p: 21,
+			k: 90,
+			masalah: ['BATERAI_LEMAH'],
+			diam: false
+		},
+		{ ph: 6.2, lembap: 64, suhu: 27.8, n: 44, p: 23, k: 98, masalah: [], diam: false },
+		{ ph: null, lembap: null, suhu: null, n: null, p: null, k: null, masalah: [], diam: true }
+	];
+	return {
+		simulasi: true,
+		nodes: values.map((value, i) => ({
+			...value,
+			id: i + 1,
+			ph: value.ph && Number((value.ph + wave(i, 0.06, 2)).toFixed(2)),
+			lembap: value.lembap && Number((value.lembap + wave(i, 1.4, 1)).toFixed(1)),
+			suhu: value.suhu && Number((value.suhu + wave(i, 0.4, 1)).toFixed(1)),
+			ts: value.diam ? ts - 9 * 3600 : ts
+		})),
+		master: { masalah: [], ts }
+	};
+}
 
 const X = 107.7524;
 const Y = -6.3554;
@@ -225,5 +286,14 @@ export function seed() {
 		[-60, 6.0, 55, 29, 36, 20, 89]
 	]);
 
-	return { users: ACCOUNTS.map((user) => ({ ...user })), periods, zones, conditions };
+	/** Alat yang terpasang: zona B sehat, zona C baterainya lemah. */
+	const links = [1, 2].map((i) => ({ zone_id: zones[i].id, device_id: DEVICES[i - 1].id }));
+	return {
+		users: ACCOUNTS.map((user) => ({ ...user })),
+		periods,
+		zones,
+		conditions,
+		devices: DEVICES,
+		links
+	};
 }

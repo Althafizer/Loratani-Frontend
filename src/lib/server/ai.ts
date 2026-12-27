@@ -34,8 +34,12 @@ export async function requestAdvice(
 }
 
 function status(cookies: Cookies, condition: Condition): AiStatus {
-	if (freshRecommendations(condition).length > 0) return 'ada';
 	const requested = cookies.get(cookieName(condition.id));
+	const newest = freshRecommendations(condition).at(-1);
+	// Pada catatan dari alat, jawaban lama masih ada saat jawaban baru ditunggu.
+	const outdated =
+		condition.device_node_id && newest && Date.parse(newest.created_at) < Number(requested);
+	if (newest && !outdated) return 'ada';
 	if (!requested) return 'belum';
 	return Date.now() - Number(requested) < WAIT_MS ? 'menunggu' : 'gagal';
 }

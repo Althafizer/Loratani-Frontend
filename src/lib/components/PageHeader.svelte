@@ -1,34 +1,30 @@
 <script lang="ts">
 	import type { ResolvedPathname } from '$app/types';
+	import Icon from './Icon.svelte';
 
 	let {
 		back,
 		backLabel,
 		title,
 		subtitle
-	}: { back: ResolvedPathname; backLabel: string; title: string; subtitle?: string } = $props();
+	}: {
+		back: ResolvedPathname;
+		backLabel: string;
+		/** Kosong bila halaman menulis judulnya sendiri. */
+		title?: string;
+		subtitle?: string;
+	} = $props();
 </script>
 
-<header class="flex flex-col gap-3 rounded-b-[28px] bg-forest px-5 pt-4 pb-[22px] text-white">
+<header class="flex flex-col gap-3 px-5 pt-3 pb-2 lg:px-0 lg:pt-7">
 	<a
 		href={back}
-		class="flex h-11 max-w-full items-center gap-1 self-start rounded-xl bg-forest-light pr-3.5 pl-2 text-[15px] font-medium"
+		class="flex min-h-13 max-w-full items-center gap-1.5 self-start rounded-2xl border border-line-strong bg-white pr-5 pl-3 font-semibold text-forest hover:bg-selected"
 	>
-		<svg
-			width="22"
-			height="22"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="2.2"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-			class="shrink-0"
-			aria-hidden="true"
-		>
-			<path d="m15 18-6-6 6-6" />
-		</svg><span class="truncate">{backLabel}</span>
+		<Icon name="back" /><span class="truncate">{backLabel}</span>
 	</a>
-	<h1 class="text-[30px] leading-tight font-bold break-words">{title}</h1>
-	{#if subtitle}<p class="text-[15px] break-words text-forest-soft">{subtitle}</p>{/if}
+	{#if title}
+		<h1 class="pt-1 text-3xl font-bold break-words">{title}</h1>
+	{/if}
+	{#if subtitle}<p class="text-sm break-words text-muted">{subtitle}</p>{/if}
 </header>

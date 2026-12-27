@@ -36,20 +36,19 @@
 <fieldset class="flex flex-col gap-2.5" aria-describedby={errors?.gender && 'gender-error'}>
 	<legend class="mb-2 font-semibold">Jenis kelamin</legend>
 	{#each Object.entries(GENDERS) as [value, label] (value)}
-		<label
-			class="flex min-h-14 items-center gap-3 rounded-[14px] border-2 border-line bg-white px-4 has-checked:border-forest has-checked:bg-selected has-checked:font-semibold"
-		>
+		<label class="choice">
 			<input
 				type="radio"
 				name="gender"
 				{value}
 				required
 				checked={values?.gender === value}
-				class="size-[22px] accent-forest"
 			/>{label}
 		</label>
 	{/each}
-	{#if errors?.gender}<p id="gender-error" class="text-sm text-danger">{errors.gender}</p>{/if}
+	{#if errors?.gender}
+		<p id="gender-error" class="font-semibold text-danger">{errors.gender}</p>
+	{/if}
 </fieldset>
 <Field
 	label="Tanggal lahir"

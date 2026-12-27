@@ -1,7 +1,6 @@
 interface Toast {
 	id: number;
 	text: string;
-	success: boolean;
 }
 
 const SHOW_MS = 4000;
@@ -15,13 +14,9 @@ export const toast = {
 	get current() {
 		return current;
 	},
-	success: (text: string) => show(text, true),
-	/** Untuk fitur yang belum tersedia, misalnya kontak tim Loratani yang belum ditentukan. */
-	comingSoon: () => show('Segera hadir!', false)
+	success(text: string): void {
+		clearTimeout(timer);
+		current = { id: ++count, text };
+		timer = setTimeout(() => (current = undefined), SHOW_MS);
+	}
 };
-
-function show(text: string, success: boolean): void {
-	clearTimeout(timer);
-	current = { id: ++count, text, success };
-	timer = setTimeout(() => (current = undefined), SHOW_MS);
-}
