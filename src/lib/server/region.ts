@@ -1,5 +1,6 @@
 import type { RequestEvent } from '@sveltejs/kit';
 import type { Region, RegionLevel } from '#lib/region.ts';
+import { ApiError } from './api.ts';
 import { userApi } from './session.ts';
 
 interface Row {
@@ -34,22 +35,55 @@ function fullName({ nama, tipe }: Row): string {
 	return `${tipe === 'kota' ? 'Kota' : 'Kabupaten'} ${name}`;
 }
 
-/** Semua wilayah di bawah `parentCode`, urut abjad. */
-export async function getRegions(
-	event: Pick<RequestEvent, 'locals' | 'cookies'>,
-	level: RegionLevel,
-	parentCode: string
-): Promise<Region[]> {
+type Event = Pick<RequestEvent, 'locals' | 'cookies'>;
+
+async function backendRegions(event: Event, level: RegionLevel, code: string): Promise<Region[]> {
 	const { path, parent } = SOURCES[level];
 	const rows: Row[] = [];
 	for (let page = 1; page <= MAX_PAGES; page++) {
 		const query = new URLSearchParams({ page: String(page), per_page: String(PER_PAGE) });
-		if (parent) query.set(parent, parentCode);
+		if (parent) query.set(parent, code);
 		const batch = await userApi<Row[]>(event, `/regional/${path}?${query}`);
 		rows.push(...batch);
 		if (batch.length < PER_PAGE) break;
 	}
-	return rows
-		.map((row) => ({ code: row.kode, name: fullName(row) }))
-		.sort((a, b) => a.name.localeCompare(b.name, 'id'));
+	return rows.map((row) => ({ code: row.kode, name: fullName(row) }));
+}
+
+/** Kode Kemendagri yang sama dengan backend dan BMKG, hanya ditulis dengan titik: 34.02.15. */
+async function publicRegions(level: RegionLevel, code: string): Promise<Region[]> {
+	const parent = code && `/${code.match(/\d\d/g)!.join('.')}`;
+	const response = await fetch(`https://wilayah.id/api/${SOURCES[level].path}${parent}.json`, {
+		signal: AbortSignal.timeout(5000)
+	});
+	if (!response.ok) throw new Error(`wilayah.id menjawab ${response.status}`);
+	const { data } = (await response.json()) as { data: Region[] };
+	return data.map(({ code, name }) => ({ code: code.replaceAll('.', ''), name }));
+}
+
+/** Semua wilayah di bawah `parentCode`, urut abjad. */
+export async function getRegions(
+	event: Event,
+	level: RegionLevel,
+	parentCode: string
+): Promise<Region[]> {
+	let regions: Region[] = [];
+	let problem: ApiError | undefined;
+	try {
+		regions = await backendRegions(event, level, parentCode);
+	} catch (err) {
+		if (!(err instanceof ApiError)) throw err;
+		problem = err;
+	}
+	if (regions.length === 0) {
+		// Backend mengambil daftarnya dari layanan berkunci, yang bisa mati tanpa kunci atau kuota.
+		console.error(`Daftar ${level} dari backend kosong`, problem?.status, problem?.message);
+		try {
+			regions = await publicRegions(level, parentCode);
+		} catch (err) {
+			console.error('Daftar wilayah cadangan gagal', err);
+			if (problem) throw problem;
+		}
+	}
+	return regions.sort((a, b) => a.name.localeCompare(b.name, 'id'));
 }
