@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { createServer, type IncomingMessage } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { todayWib } from '../src/lib/date.ts';
 import type { Condition, Period, Zone } from '../src/lib/types.ts';
-import { REGIONS, sampleAdvice, seed, type Account } from './data.ts';
+import { deviceState, REGIONS, sampleAdvice, seed, type Account } from './data.ts';
 
 /**
  * Tiruan backend Loratani untuk `npm run demo`. Datanya di memori dan isian tidak diperiksa
@@ -125,10 +126,37 @@ function createHandlers(): [method: string, path: RegExp, handler: Handler][] {
 		}
 	}
 
+	/** Seperti worker MQTT backend asli: catatan dari alat disalin tiap hari dan mengikuti alatnya. */
+	function followDevice(zone: Zone): void {
+		if (zone.harvest_date) return;
+		const today = todayWib();
+		const [latest] = db.conditions
+			.filter(({ zone_id, device_node_id }) => zone_id === zone.id && device_node_id)
+			.sort((a, b) => b.input_date.localeCompare(a.input_date));
+		const device = db.devices.find(({ id }) => id === latest?.device_node_id);
+		const sent = deviceState().nodes.find(({ id }) => id === device?.simulator_id);
+		if (!sent?.ph) return;
+		let current = latest;
+		if (latest.input_date !== today) {
+			current = { ...latest, id: randomUUID(), input_date: today, recommendations: [] };
+			db.conditions.push(current);
+		}
+		Object.assign(current, {
+			ph: sent.ph,
+			humidity: sent.lembap,
+			temperature: sent.suhu,
+			nitrogen: sent.n,
+			fosfor: sent.p,
+			kalium: sent.k,
+			updated_at: now()
+		});
+	}
+
 	function deleteZones(remove: (zone: Zone) => boolean): void {
 		const ids = new Set(db.zones.filter(remove).map(({ id }) => id));
 		db.zones = db.zones.filter(({ id }) => !ids.has(id));
 		db.conditions = db.conditions.filter(({ zone_id }) => !ids.has(zone_id));
+		db.links = db.links.filter(({ zone_id }) => !ids.has(zone_id));
 	}
 	function deletePeriods(remove: (period: { id: string; user_id: string }) => boolean): void {
 		const ids = new Set(db.periods.filter(remove).map(({ id }) => id));
@@ -318,6 +346,7 @@ function createHandlers(): [method: string, path: RegExp, handler: Handler][] {
 			/^\/zones\/([^/]+)\/conditions$/,
 			(call) => {
 				const zone = findZone(call);
+				followDevice(zone);
 				const list = db.conditions
 					.filter(({ zone_id }) => zone_id === zone.id)
 					.sort(
@@ -347,6 +376,47 @@ function createHandlers(): [method: string, path: RegExp, handler: Handler][] {
 				requireFreeSpot(condition);
 				db.conditions.push(condition);
 				return condition;
+			}
+		],
+
+		[
+			'GET',
+			/^\/device-nodes$/,
+			(call) => {
+				caller(call);
+				return db.devices;
+			}
+		],
+		[
+			'GET',
+			/^\/zones\/([^/]+)\/device-node$/,
+			(call) => {
+				const zone = findZone(call);
+				const linked = db.links.filter(({ zone_id }) => zone_id === zone.id);
+				return db.devices.filter(({ id }) => linked.some(({ device_id }) => device_id === id));
+			}
+		],
+		[
+			'POST',
+			/^\/zones\/([^/]+)\/device-node$/,
+			(call) => {
+				const zone = findZone(call);
+				const device = db.devices.find(({ id }) => id === call.body.device_node_id);
+				if (!device) throw new Failure(404, 'Device node tidak ditemukan');
+				db.links.push({ zone_id: zone.id, device_id: device.id });
+				return device;
+			}
+		],
+		[
+			'DELETE',
+			/^\/zones\/([^/]+)\/device-node\/([^/]+)$/,
+			(call) => {
+				const zone = findZone(call);
+				const device = db.devices.find(({ id }) => id === call.params[1]);
+				db.links = db.links.filter(
+					({ zone_id, device_id }) => zone_id !== zone.id || device_id !== device?.id
+				);
+				return device;
 			}
 		],
 
@@ -438,6 +508,11 @@ export async function startBackend(): Promise<string> {
 				JSON.stringify({ success: status < 400, status, code, message, errors: null, data })
 			);
 		};
+		if (request.url === '/keadaan') {
+			response.writeHead(200, { 'content-type': 'application/json' });
+			response.end(JSON.stringify(deviceState()));
+			return;
+		}
 		answer(request).then(
 			(data) => send(200, 'OK', null, data ?? null),
 			(err: unknown) => {

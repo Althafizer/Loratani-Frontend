@@ -4,7 +4,9 @@ import { startBackend } from './backend.ts';
 import { ACCOUNTS, PASSWORD } from './data.ts';
 
 // Menang atas isi .env, jadi mode demo tidak pernah menyentuh server online.
-process.env.LORATANI_API_URL = await startBackend();
+const api = await startBackend();
+process.env.LORATANI_API_URL = api;
+process.env.LORATANI_DEVICE_URL = new URL('/keadaan', api).href;
 
 export default mergeConfig(base, {
 	plugins: [

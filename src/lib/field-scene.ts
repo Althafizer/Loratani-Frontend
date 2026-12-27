@@ -21,6 +21,7 @@ import {
 	type Spot
 } from './iso.ts';
 import { drawPaddy, plantRows, type Growth, type PlotLook } from './paddy.ts';
+import { drawMast, type Lamp } from './tools.ts';
 import { VILLAGE } from './village.ts';
 
 interface FieldLook extends PlotLook {
@@ -29,6 +30,8 @@ interface FieldLook extends PlotLook {
 	ring: Ring;
 	/** Tulisan di papan nama, untuk memperkirakan lebarnya. Kosong berarti tanpa papan. */
 	sign: string;
+	/** Lampu tiang alat; kosong bila petaknya tidak punya alat. */
+	lamp?: Lamp;
 }
 
 /** Lebar gambar sama dengan lebar layar HP terkecil, jadi satu satuan kira-kira 1 px di sana. */
@@ -412,6 +415,27 @@ export function fieldScene(looks: FieldLook[]) {
 		.sort((a, b) => a.depth - b.depth)
 		.flatMap(({ shapes }) => shapes);
 
+	/** Tiang alat berdiri di bagian petaknya yang paling sedikit tertutup papan nama. */
+	const mastSize = 0.62 * Math.min(k, 1.5);
+	const mastSpot = (ring: Ring): Spot => {
+		const [cx, cy] = centerOf(ring);
+		const covered = (spot: Spot) => {
+			const [x, y] = iso(spot);
+			return signs.reduce((sum, sign) => {
+				const across = Math.min(x + 12, sign.right) - Math.max(x - 12, sign.left);
+				const down = Math.min(y, sign.bottom) - Math.max(y - 92 * mastSize, sign.top);
+				const pole = Math.abs(x - sign.foot[0]) < 11 && y > sign.bottom && down > -40;
+				return sum + Math.max(0, across) * Math.max(0, down) + (pole ? 300 : 0);
+			}, 0);
+		};
+		return [
+			[cx, cy] as Spot,
+			...ring
+				.map(([x, y]): Spot => [cx + (x - cx) * 0.55, cy + (y - cy) * 0.55])
+				.toSorted((a, b) => depthOf(b) - depthOf(a))
+		].reduce((best, spot) => (covered(spot) < covered(best) ? spot : best));
+	};
+
 	const halo = (ring: Ring): Shape[] => [
 		{ d: onFloor(inset(ring, -5)), fill: '#ffe9c9' },
 		{ d: onFloor(inset(ring, -5)), stroke: GLOW, width: 2.4, class: 'halo' }
@@ -421,7 +445,11 @@ export function fieldScene(looks: FieldLook[]) {
 			id: look.id,
 			hit: onFloor(placedRings[i], 4),
 			depth: depthOf(centerOf(placedRings[i])),
-			shapes: [...(look.problem ? halo(placedRings[i]) : []), ...drawField(look, placedRings[i], k)]
+			shapes: [
+				...(look.problem ? halo(placedRings[i]) : []),
+				...drawField(look, placedRings[i], k),
+				...(look.lamp ? drawMast(mastSpot(placedRings[i]), mastSize, look.lamp) : [])
+			]
 		}))
 		.sort((a, b) => a.depth - b.depth);
 

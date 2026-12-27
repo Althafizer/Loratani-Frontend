@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
 	checkStep,
+	DEVICE_STEPS,
 	firstBadStep,
 	LAST_STEP,
 	stepOf,
@@ -20,6 +21,13 @@ const corners: Point[] = [
 	[108, -5],
 	[107, -5]
 ];
+test('dengan angka dari alat, petani hanya ditanya fase, warna, dan gejala', () => {
+	assert.deepEqual(
+		DEVICE_STEPS.map((step) => STEPS[step].label),
+		['Fase padi', 'Warna daun', 'Gejala daun', 'Catatan']
+	);
+});
+
 const limits = { start: SEASON.start_date, today: TODAY, corners };
 const good: ConditionFields = {
 	input_date: TODAY,

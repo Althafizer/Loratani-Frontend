@@ -3,7 +3,7 @@
 	import type { PlotLook } from '#lib/paddy.ts';
 	import { plotScene, SCENE_WIDTH } from '#lib/plot-scene.ts';
 	import type { PlotStatus } from '#lib/plot.ts';
-	import { drawMeter, drawTool, type Tool } from '#lib/tools.ts';
+	import { drawMeter, drawTool, type Lamp, type Tool } from '#lib/tools.ts';
 	import IsoShapes from './IsoShapes.svelte';
 	import StatusTag from './StatusTag.svelte';
 	import ToolLabel from './ToolLabel.svelte';
@@ -13,7 +13,8 @@
 		look,
 		status,
 		ph,
-		tool
+		tool,
+		lamp
 	}: {
 		/** Bentuk petak dari `shapeOf`. */
 		ring: Ring;
@@ -23,9 +24,11 @@
 		ph?: number;
 		/** Benda untuk tindakan yang disarankan. */
 		tool?: Tool;
+		/** Lampu tiang alat; kosong bila petaknya tidak punya alat. */
+		lamp?: Lamp;
 	} = $props();
 
-	const scene = $derived(plotScene(ring, look));
+	const scene = $derived(plotScene(ring, look, lamp));
 	const [x, y] = $derived(scene.pole);
 </script>
 
@@ -47,7 +50,8 @@
 			<path d="M{x} {y}V28" stroke="#6b4c1f" stroke-width="4" />
 			<path d="M{x - 0.8} {y}V28" stroke="#b98d44" stroke-width="1.4" />
 			<g transform="translate({scene.shift})"><IsoShapes shapes={scene.shapes} /></g>
-			{#if status !== 'panen'}
+			<!-- Alat genggam hanya untuk petak yang diukur sendiri oleh petani. -->
+			{#if status !== 'panen' && !lamp}
 				<g transform="translate(40 {scene.height - 26})scale(1.2)">
 					<IsoShapes shapes={drawMeter(ph)} />
 				</g>
@@ -76,5 +80,16 @@
 	}
 	svg :global(.flat) {
 		stroke-linecap: butt;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		/* Bertahap, supaya HP murah tidak menggambar ulang di setiap bingkai. */
+		svg :global(.lamp) {
+			animation: lamp 1.6s steps(8) infinite alternate;
+		}
+	}
+	@keyframes lamp {
+		to {
+			opacity: 0.08;
+		}
 	}
 </style>

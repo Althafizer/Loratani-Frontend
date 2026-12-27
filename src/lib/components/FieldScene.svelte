@@ -5,6 +5,7 @@
 	import { STATUS_LOOKS } from '#lib/looks.ts';
 	import { arrangeFields } from '#lib/plot-shape.ts';
 	import { plotLook, type Plot, type PlotStatus } from '#lib/plot.ts';
+	import type { Lamp } from '#lib/tools.ts';
 	import type { Period } from '#lib/types.ts';
 	import Icon from './Icon.svelte';
 	import IsoShapes from './IsoShapes.svelte';
@@ -13,7 +14,11 @@
 		plots,
 		season,
 		today
-	}: { plots: { plot: Plot; status: PlotStatus }[]; season: Period; today: string } = $props();
+	}: {
+		plots: { plot: Plot; status: PlotStatus; lamp?: Lamp }[];
+		season: Period;
+		today: string;
+	} = $props();
 
 	/** Lebih dari ini papannya saling menutupi di HP, jadi hanya petak bermasalah yang berpapan. */
 	const MAX_SIGNS = 4;
@@ -29,13 +34,14 @@
 
 	const layout = $derived(arrangeFields(plots.map(({ plot }) => plot)));
 	const fields = $derived(
-		plots.map(({ plot, status }, i) => {
+		plots.map(({ plot, status, lamp }, i) => {
 			const look = plotLook(plot, season, today);
 			const signed = plots.length <= MAX_SIGNS || look.problem;
 			return {
 				...look,
 				id: plot.id,
 				status,
+				lamp,
 				ring: layout.rings[i],
 				sign: signed ? shorten(plot.name) : ''
 			};
@@ -53,6 +59,7 @@
 		return [
 			`${picture}, bukan foto.`,
 			layout.tidied && 'Jarak antarpetak dirapatkan.',
+			plots.some(({ lamp }) => lamp) && 'Tiang berlampu menandai petak yang ada alatnya.',
 			'Ketuk petak untuk membukanya.',
 			scene.signs.length < plots.length && 'Nama petak lain ada di daftar.'
 		]
@@ -137,6 +144,15 @@
 		/* Berdenyut beberapa kali lalu diam, supaya mata menemukan petaknya. */
 		svg :global(.halo) {
 			animation: halo 1.2s ease-in-out 5 alternate-reverse;
+		}
+		/* Bertahap, supaya HP murah tidak menggambar ulang di setiap bingkai. */
+		svg :global(.lamp) {
+			animation: lamp 1.6s steps(8) infinite alternate;
+		}
+	}
+	@keyframes lamp {
+		to {
+			opacity: 0.08;
 		}
 	}
 	@keyframes halo {

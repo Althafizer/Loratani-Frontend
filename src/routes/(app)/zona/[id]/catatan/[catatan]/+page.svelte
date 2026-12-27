@@ -22,6 +22,7 @@
 	import { daysBetween, formatDate } from '#lib/date.ts';
 	import { Marks } from '#lib/marks.svelte.ts';
 	import { inPlotWords } from '#lib/plot.ts';
+	import { NUTRIENT_NOTE } from '#lib/summary.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -76,9 +77,7 @@
 					</div>
 				{/each}
 			</dl>
-			<p class="text-sm text-muted">
-				Nitrogen, fosfor, dan kalium hanya perkiraan. Jangan dipakai menentukan takaran pupuk.
-			</p>
+			<p class="text-sm text-muted">{NUTRIENT_NOTE}</p>
 		</section>
 
 		<section class="flex flex-col gap-2 card">
@@ -96,6 +95,11 @@
 						<span class="size-7 rounded-lg" style:background={condition.leaf_color}></span>
 						{leafLabel(condition.leaf_color) || condition.leaf_color}
 					</dd>
+					{#if leafLabel(condition.leaf_color)}
+						<dd class="pt-1 text-sm text-muted">
+							Skalanya dari Bagan Warna Daun, kartu warna untuk mencocokkan daun padi.
+						</dd>
+					{/if}
 				</div>
 				<div class="py-2.5">
 					<dt class="text-sm text-muted">Gejala daun</dt>

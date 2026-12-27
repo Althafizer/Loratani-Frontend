@@ -22,6 +22,18 @@ const ORDER = ['Pertama', 'Kedua', 'Ketiga', 'Keempat', 'Kelima'];
 /** Kalimat berakhir satu titik, walau tulisan aslinya sudah punya tanda baca. */
 const sentence = (text: string) => `${text.trim().replace(/[.:;,]+$/, '')}.`;
 
+const LEAF_CHART = 'Bagan Warna Daun: kartu warna untuk mencocokkan daun padi.';
+const PPM = '1 ppm berarti 1 miligram dalam 1 kilogram tanah.';
+
+/** Arti angka hara, untuk halaman yang menampilkannya. */
+export const NUTRIENT_NOTE = `Nitrogen, fosfor, dan kalium adalah zat makanan padi. ${PPM} Hanya perkiraan, jangan dipakai menentukan takaran pupuk.`;
+
+/** Arti istilah sulit yang dipakai AI di sebuah saran. Kosong bila tidak ada. */
+export const termNotes = (text: string): string =>
+	[/bagan warna daun|\bBWD\b/i.test(text) && LEAF_CHART, /\bppm\b/i.test(text) && PPM]
+		.filter(Boolean)
+		.join(' ');
+
 /** Ringkasan satu petak dan sarannya, untuk dibacakan. */
 export function plotSpeech({ plot, today, advice, note, rain }: Summary): string {
 	const latest = plot.conditions.at(0);

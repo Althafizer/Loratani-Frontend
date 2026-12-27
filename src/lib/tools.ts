@@ -6,6 +6,7 @@ import {
 	loft,
 	onFloor,
 	pathOf,
+	round,
 	scatter,
 	soften,
 	type Flat,
@@ -192,6 +193,58 @@ export function drawMeter(ph?: number): Shape[] {
 			),
 			fill: '#1d3b2a'
 		}
+	];
+}
+
+/** Keadaan lampu di tiang alat: hijau mengirim, merah perlu diperiksa, tanpa warna belum diketahui. */
+export type Lamp = 'baik' | 'masalah' | 'padam';
+const LAMPS: Record<Lamp, string> = { baik: '#2fae5b', masalah: '#d8322a', padam: '#8b9791' };
+
+/** Tiang alat: pipa, kotak berlampu, antena, dan panel surya yang menghadap utara. */
+export function drawMast([x, y]: Spot, k: number, lamp: Lamp): Shape[] {
+	const pipe = circle(x, y, 2.1 * k, 8);
+	const level = (ring: Ring, z: number) => ({ ring, z: z * k });
+	const around = (w: number, d: number) => soften(plate(x, y, w * k, d * k), 2 * k);
+	const point = (dx: number, dy: number, z: number) => iso([x + dx * k, y + dy * k], z * k);
+	const panel = (drop: number) =>
+		pathOf([
+			point(-14, -9, 84 - drop),
+			point(14, -9, 84 - drop),
+			point(14, 9, 88 - drop),
+			point(-14, 9, 88 - drop)
+		]);
+	const bars = [-7, 0, 7]
+		.map((dx) => pathOf([point(dx, -9, 84), point(dx, 9, 88)], false))
+		.join('');
+	// Garis sepanjang nol dengan ujung bulat menjadi titik.
+	const [lampX, lampY] = point(0, 6.6, 66).map(round);
+	const [tipX, tipY] = point(11, 0, 101).map(round);
+	const wave = (r: number) =>
+		`M${round(tipX - r * 0.7 * k)} ${round(tipY - r * 0.7 * k)}a${round(r * k)} ${round(r * k)} 0 0 1 ${round(r * 1.4 * k)} 0`;
+	return [
+		shadow(circle(x + 3 * k, y + 3 * k, 10 * k, 12)),
+		...loft([level(pipe, 0), level(pipe, 84)], '#e4eae6'),
+		{
+			d: pathOf([point(2.6, 1, 56), point(3.4, 2, 30), point(2.6, 1, 0)], false),
+			stroke: '#23473b',
+			width: 1.1 * k
+		},
+		{ d: pathOf([point(11, 0, 84), point(11, 0, 101)], false), stroke: '#23473b', width: 1.5 * k },
+		{ d: panel(2.4), fill: '#14302a' },
+		{ d: panel(0), fill: '#2b5a8c' },
+		{ d: bars, stroke: '#a9c9e8', width: 0.8 * k },
+		...loft([level(around(17, 12), 54), level(around(17, 12), 75)], '#fbf6ea'),
+		...(lamp === 'baik'
+			? [{ d: wave(5) + wave(9.5), stroke: '#23473b', width: 1.5 * k, class: 'lamp' }]
+			: []),
+		{
+			d: `M${lampX} ${lampY}h0`,
+			stroke: LAMPS[lamp],
+			width: 13 * k,
+			opacity: 0.35,
+			class: lamp === 'padam' ? undefined : 'lamp'
+		},
+		{ d: `M${lampX} ${lampY}h0`, stroke: LAMPS[lamp], width: 6 * k }
 	];
 }
 

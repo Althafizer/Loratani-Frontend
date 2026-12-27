@@ -38,6 +38,16 @@
 		<p class="card">
 			Kondisi bisa dicatat mulai hari tanam, {formatDate(data.period.start_date)}.
 		</p>
+	{:else if corners.length === 0}
+		<h1 class="text-3xl font-bold">Catat kondisi</h1>
+		<div class="flex flex-col gap-1 card">
+			<p>
+				Batas petak ini belum ditandai di peta. Tandai dulu, supaya tempat ukurnya bisa dicocokkan.
+			</p>
+			<a href={resolve('/(app)/zona/[id]/ubah', { id: zone.id })} class="link self-start">
+				Ubah petak
+			</a>
+		</div>
 	{:else}
 		<ConditionForm
 			title="Catat kondisi"
@@ -47,6 +57,8 @@
 			today={data.today}
 			{corners}
 			draftKey={zone.id}
+			device={data.device}
+			fromDevice={data.wanted && data.device !== undefined}
 			submit="Simpan catatan"
 			done="Catatan disimpan"
 		/>

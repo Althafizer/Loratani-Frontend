@@ -17,11 +17,13 @@
 	};
 </script>
 
-<!-- Hanya di HP; di laptop aplikasi cukup dibuka lewat browser. -->
+<!-- Di laptop hanya muncul bila browsernya bisa memasang; langkah manualnya khusus HP. -->
 {#if place !== 'terpasang'}
-	<section class="flex flex-col gap-3 card lg:hidden">
-		<h2 class="text-xl font-bold">Pasang di layar HP</h2>
-		<p>Loratani bisa dibuka langsung dari layar HP, seperti aplikasi lain.</p>
+	<section class={['flex flex-col gap-3 card', !install.available && 'lg:hidden']}>
+		<h2 class="text-xl font-bold">Pasang aplikasi Loratani</h2>
+		<p>
+			Sesudah dipasang, Loratani bisa dibuka langsung dari HP atau komputer, seperti aplikasi lain.
+		</p>
 		{#if install.available}
 			<button
 				type="button"

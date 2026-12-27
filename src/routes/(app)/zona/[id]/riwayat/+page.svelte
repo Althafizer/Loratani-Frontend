@@ -12,6 +12,7 @@
 		SOIL_FIELDS
 	} from '#lib/condition.ts';
 	import { addDays, formatDate, formatShort } from '#lib/date.ts';
+	import { NUTRIENT_NOTE } from '#lib/summary.ts';
 	import type { Soil } from '#lib/types.ts';
 	import type { PageProps } from './$types';
 
@@ -99,6 +100,7 @@
 				class="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-start lg:gap-7"
 			>
 				<div class="flex flex-col gap-5">
+					{#if metric.keys.length > 1}<p class="text-sm text-muted">{NUTRIENT_NOTE}</p>{/if}
 					{#each fields as { key, label, unit } (key)}
 						{@const points = dailySeries(shown, key)}
 						{#if points.length > 0}
@@ -150,7 +152,12 @@
 									})}
 									class="-mx-2 my-1 flex min-h-14 items-center gap-3 rounded-2xl px-2 py-1.5 hover:bg-selected"
 								>
-									<span class="flex-1">{formatDate(condition.input_date)}</span>
+									<span class="flex-1">
+										{formatDate(condition.input_date)}
+										{#if condition.device_node_id}
+											<span class="block text-sm text-muted">dari alat</span>
+										{/if}
+									</span>
 									<span
 										class={[
 											'text-right text-lg leading-tight font-bold',

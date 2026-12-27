@@ -72,11 +72,13 @@ export interface Task {
 /**
  * Catatan yang sarannya masih berlaku. Saran dari pengukuran sebelumnya hanya dipakai bila pH-nya
  * dulu dan sekarang sama-sama baik: saran dolomit tidak boleh bertahan di tanah yang sudah pulih.
+ * Catatan dari alat disalin server tiap hari tanpa sarannya, jadi cukup keadaan pH-nya tidak berubah.
  */
 export function advisedNow(conditions: ConditionWithAi[]): ConditionWithAi | undefined {
 	const advised = advisedCondition(conditions);
-	return advised &&
-		(advised === conditions[0] || [advised, conditions[0]].every(({ ph }) => phStatus(ph).ok))
+	if (!advised || advised === conditions[0]) return advised;
+	const [before, now] = [advised, conditions[0]].map(({ ph }) => phStatus(ph));
+	return before.label === now.label && (now.ok || conditions[0].device_node_id)
 		? advised
 		: undefined;
 }

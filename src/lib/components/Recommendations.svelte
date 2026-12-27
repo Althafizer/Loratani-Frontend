@@ -4,6 +4,7 @@
 	import { formatShort } from '#lib/date.ts';
 	import { REASONS, type Mark, type Marks } from '#lib/marks.svelte.ts';
 	import { markedNote } from '#lib/plot.ts';
+	import { termNotes } from '#lib/summary.ts';
 	import type { Recommendation, Zone } from '#lib/types.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 	import Alert from './Alert.svelte';
@@ -48,7 +49,7 @@
 		selected = item;
 		done = save(item, { status: 'selesai' });
 	}
-	function sendReason(event: SubmitEvent & { currentTarget: HTMLFormElement }): void {
+	function saveReason(event: SubmitEvent & { currentTarget: HTMLFormElement }): void {
 		event.preventDefault();
 		const data = new FormData(event.currentTarget);
 		const saved = save(selected!, {
@@ -76,6 +77,7 @@
 {/if}
 <div bind:this={list} class="contents">
 	{#each open as item, i (item.id)}
+		{@const terms = termNotes(item.description)}
 		<article class="relative flex flex-col gap-3 card held:*:invisible">
 			<p class="absolute inset-0 hidden place-items-center font-semibold held:visible! held:grid">
 				Memuat saran…
@@ -87,6 +89,7 @@
 				{item.title}
 			</h2>
 			<p class="break-words whitespace-pre-line">{item.description}</p>
+			{#if terms}<p class="text-sm text-muted">{terms}</p>{/if}
 			{#if i === 0}
 				<p class="text-sm text-muted">Saran AI bisa keliru. {CAUTION}</p>
 			{/if}
@@ -123,7 +126,7 @@
 </div>
 
 <Dialog bind:open={asking} label="Kenapa tidak cocok?" sheet onclosed={refocus}>
-	<form class="flex flex-col gap-4" onsubmit={sendReason}>
+	<form class="flex flex-col gap-4" onsubmit={saveReason}>
 		<div>
 			<h2 class="text-2xl font-bold">Kenapa tidak cocok?</h2>
 			<p class="text-sm break-words text-muted">{selected?.title} · {zone.name}</p>
@@ -144,7 +147,9 @@
 				placeholder="Contoh: sudah ditabur kemarin sore"
 				class="rounded-2xl border-2 border-control px-4 py-3 text-base font-normal"></textarea>
 		</label>
-		<p class="text-sm text-muted">Alasan ini tersimpan di HP ini.</p>
+		<p class="text-sm text-muted">
+			Alasan ini hanya tersimpan di HP ini, tidak dikirim ke siapa pun.
+		</p>
 		<button class="btn-primary">Simpan</button>
 		<button type="button" class="btn-plain" onclick={() => (asking = false)}>Batal</button>
 	</form>
@@ -159,7 +164,7 @@
 		<p class="max-w-full break-words text-muted">
 			“{selected?.title}” di {zone.name} ditandai sudah dilakukan pada {savedAt}.
 		</p>
-		<p class="text-sm text-muted">Tanda ini tersimpan di HP ini.</p>
+		<p class="text-sm text-muted">Tanda ini hanya tersimpan di HP ini.</p>
 		<button type="button" class="btn-primary" onclick={() => (done = false)}>Tutup</button>
 		<button type="button" class="btn-outline" onclick={undo}>
 			Batalkan, belum saya kerjakan

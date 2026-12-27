@@ -1,5 +1,14 @@
 import { addDays, todayWib } from '../src/lib/date.ts';
-import type { Condition, Period, Phase, Profile, Symptom, Zone } from '../src/lib/types.ts';
+import type { DeviceState } from '../src/lib/device.ts';
+import type {
+	Condition,
+	DeviceNode,
+	Period,
+	Phase,
+	Profile,
+	Symptom,
+	Zone
+} from '../src/lib/types.ts';
 
 /** Kata sandi semua akun contoh. Hanya berlaku di backend tiruan. */
 export const PASSWORD = 'demo12345';
@@ -111,6 +120,52 @@ const SAMPLE_REGION = {
 };
 /** Zona yang dibuat sebelum lokasi diminta. */
 const NO_REGION = { provinsi: '', kabupaten: '', kecamatan: '', desa: '' };
+
+const DEVICES: DeviceNode[] = [
+	'Dekat pintu air',
+	'Di sebelah gubuk',
+	'Cadangan, disimpan di rumah',
+	'Rusak, menunggu teknisi'
+].map((description, i) => ({
+	id: id(6, i + 1),
+	name: `Node ${i + 1}`,
+	description,
+	simulator_id: i + 1
+}));
+
+/** Tiruan jawaban simulator alat. Angkanya bergerak pelan supaya terlihat hidup. */
+export function deviceState(now = Date.now()): DeviceState {
+	const ts = Math.floor(now / 30_000) * 30;
+	const wave = (i: number, size: number, digits: number) =>
+		Number((Math.sin(ts / 240 + i * 2) * size).toFixed(digits));
+	const values = [
+		{ ph: 4.9, lembap: 62, suhu: 28.4, n: 38, p: 20, k: 92, masalah: [], diam: false },
+		{
+			ph: 5.8,
+			lembap: 57,
+			suhu: 28.9,
+			n: 41,
+			p: 21,
+			k: 90,
+			masalah: ['BATERAI_LEMAH'],
+			diam: false
+		},
+		{ ph: 6.2, lembap: 64, suhu: 27.8, n: 44, p: 23, k: 98, masalah: [], diam: false },
+		{ ph: null, lembap: null, suhu: null, n: null, p: null, k: null, masalah: [], diam: true }
+	];
+	return {
+		simulasi: true,
+		nodes: values.map((value, i) => ({
+			...value,
+			id: i + 1,
+			ph: value.ph && Number((value.ph + wave(i, 0.06, 2)).toFixed(2)),
+			lembap: value.lembap && Number((value.lembap + wave(i, 1.4, 1)).toFixed(1)),
+			suhu: value.suhu && Number((value.suhu + wave(i, 0.4, 1)).toFixed(1)),
+			ts: value.diam ? ts - 9 * 3600 : ts
+		})),
+		master: { masalah: [], ts }
+	};
+}
 
 const X = 107.7524;
 const Y = -6.3554;
@@ -231,5 +286,14 @@ export function seed() {
 		[-60, 6.0, 55, 29, 36, 20, 89]
 	]);
 
-	return { users: ACCOUNTS.map((user) => ({ ...user })), periods, zones, conditions };
+	/** Alat yang terpasang: zona B sehat, zona C baterainya lemah. */
+	const links = [1, 2].map((i) => ({ zone_id: zones[i].id, device_id: DEVICES[i - 1].id }));
+	return {
+		users: ACCOUNTS.map((user) => ({ ...user })),
+		periods,
+		zones,
+		conditions,
+		devices: DEVICES,
+		links
+	};
 }

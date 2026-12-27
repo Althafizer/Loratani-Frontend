@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import DevicePoll from '#lib/components/DevicePoll.svelte';
+	import DeviceRow from '#lib/components/DeviceRow.svelte';
 	import Dialog from '#lib/components/Dialog.svelte';
 	import FieldScene from '#lib/components/FieldScene.svelte';
 	import Icon from '#lib/components/Icon.svelte';
@@ -12,6 +14,7 @@
 	import { CAUTION } from '#lib/condition.ts';
 	import { barisHujan, lokasiLengkap, type HujanDesa } from '#lib/cuaca.ts';
 	import { daysBetween, formatDay } from '#lib/date.ts';
+	import { lampOf, urgentProblem } from '#lib/device.ts';
 	import { box } from '#lib/iso.ts';
 	import { STATUS_LOOKS } from '#lib/looks.ts';
 	import { Marks } from '#lib/marks.svelte.ts';
@@ -30,6 +33,7 @@
 		data.zones.map((plot) => ({
 			plot,
 			status: plotStatus(plot, data.today),
+			lamp: lampOf(plot.devices),
 			// Tanda di browser baru terbaca setelah halaman hidup; sampai itu tugasnya ditahan (`held`).
 			task: season && taskOf(plot, season, data.today, (id) => marks.get(id) !== undefined),
 			waiting: waitingNote(plot, (id) => marks.get(id)?.status)
@@ -59,6 +63,13 @@
 	const growing = $derived(data.zones.filter(({ harvest_date }) => !harvest_date));
 	let hujan = $state('');
 	const setHujan = (daftar: HujanDesa[]) => (hujan = barisHujan(daftar));
+	let now = $derived(data.now);
+	/** Alat yang bermasalah di atas. */
+	const devices = $derived(
+		data.zones
+			.flatMap((zone) => (zone.devices ?? []).map((device) => ({ zone, device })))
+			.toSorted((a, b) => Number(!urgentProblem(a.device)) - Number(!urgentProblem(b.device)))
+	);
 	let sizing = $state(false);
 	const EXAMPLE: PlotLook = {
 		growth: { stage: 'vegetatif', days: 16, height: 0.44, gold: 0 },
@@ -90,6 +101,7 @@
 {/snippet}
 
 <svelte:head><title>Beranda · Loratani</title></svelte:head>
+<DevicePoll active={devices.length > 0} bind:now />
 
 <header class="@container px-5 pt-2 lg:px-0 lg:pt-7">
 	<div class="flex items-center justify-between gap-3">
@@ -207,6 +219,23 @@
 					</ul>
 				</section>
 			{/each}
+			{#if devices.length > 0}
+				<section class="flex flex-col gap-2.5 lg:col-span-2">
+					<h2 class="text-xl font-bold">
+						Alat di sawah
+						{#if devices.some(({ device }) => device.simulated)}
+							<span class="text-base font-normal text-muted">· data simulasi</span>
+						{/if}
+					</h2>
+					<ul
+						class="overflow-hidden card p-0! max-lg:divide-y max-lg:divide-divider lg:grid lg:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))] lg:p-1!"
+					>
+						{#each devices as { zone, device } (device.id)}
+							<li><DeviceRow {device} {zone} {now} /></li>
+						{/each}
+					</ul>
+				</section>
+			{/if}
 			<section
 				class={[
 					'flex flex-col gap-2.5',

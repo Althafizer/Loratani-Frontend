@@ -33,6 +33,19 @@ test('urutan tugas: pH bermasalah, saran lain, ukur ulang, belum pernah diukur',
 	assert.equal(taskOf(empty, { ...SEASON, start_date: '2999-01-01' }, TODAY, none), undefined);
 });
 
+test('catatan harian dari alat tetap memakai saran selama keadaan pH-nya sama', () => {
+	const copy = (ph: number) => ({ ...condition(ph, 0), device_node_id: 'alat' });
+	const advised = condition(4.9, 1, ['Tambahkan dolomit']);
+	assert.equal(advisedNow([copy(5.1), advised]), advised);
+	assert.equal(advisedNow([copy(6), advised]), undefined);
+	assert.equal(advisedNow([condition(5.1, 0), advised]), undefined);
+	// Diperbarui alat sesudah sarannya dibuat: sarannya tidak hilang.
+	const updated = { ...advised, device_node_id: 'alat', updated_at: '2999-01-01T00:00:00Z' };
+	assert.equal(advisedNow([updated]), updated);
+	assert.equal(advisedNow([{ ...updated, device_node_id: null }]), undefined);
+	assert.equal(advisedNow([{ ...copy(5), recommendations: [] }]), undefined);
+});
+
 test('masalah pH yang baru tidak memakai saran dari pengukuran lama', () => {
 	for (const [ai, title] of [
 		['belum', 'Minta saran untuk petak ini'],

@@ -24,7 +24,7 @@
 	const MIN_DRAW_ZOOM = 15;
 	const INDONESIA: Leaflet.LatLngTuple = [-2.5, 118];
 
-	let container: HTMLElement;
+	let container = $state<HTMLElement>();
 	let map = $state.raw<Leaflet.Map>();
 	let L: typeof Leaflet;
 	let zoom = $state(0);
@@ -48,12 +48,13 @@
 			problem = 'Peta belum bisa dimuat. Periksa sinyal, lalu buka ulang halaman ini.';
 			return;
 		}
-		if (isGone()) return;
+		if (isGone() || !container) return;
 
 		const created = createMap(L, container, editable);
 		const labels: Leaflet.Tooltip[] = [];
 
-		for (const other of others) {
+		// Petak yang batasnya belum ada tidak bisa menjadi patokan, dan membuat Leaflet gagal.
+		for (const other of others.filter(({ points }) => points.length > 0)) {
 			const name = document.createElement('span');
 			name.textContent = other.name;
 			const shape = L.polygon(other.points.map(toLatLng), {
@@ -160,31 +161,35 @@
 			{/if}
 		</p>
 	{/if}
-	<!-- `isolate` menahan z-index Leaflet agar tidak menutupi menu bawah. -->
-	<div class={['relative flex flex-col', !editable && 'flex-1']}>
-		<div
-			bind:this={container}
-			role="group"
-			aria-label={label}
-			aria-describedby={editable ? 'cara-peta' : undefined}
-			class={[
-				'isolate w-full rounded-2xl bg-divider',
-				editable ? 'h-[380px]' : 'min-h-56 flex-1 md:min-h-40'
-			]}
-		></div>
-		{#if editable && map}
-			<svg
-				viewBox="0 0 48 48"
-				class="pointer-events-none absolute top-1/2 left-1/2 size-12 -translate-1/2"
-				fill="none"
-				stroke-linecap="round"
-				aria-hidden="true"
-			>
-				<path d="M24 4v14M24 30v14M4 24h14M30 24h14" stroke="#14241a" stroke-width="7" />
-				<path d="M24 4v14M24 30v14M4 24h14M30 24h14" stroke="#fff" stroke-width="3" />
-			</svg>
-		{/if}
-	</div>
+	{#if !editable && points.length === 0}
+		<p>Batas petak ini belum ditandai di peta.</p>
+	{:else}
+		<!-- `isolate` menahan z-index Leaflet agar tidak menutupi menu bawah. -->
+		<div class={['relative flex flex-col', !editable && 'flex-1']}>
+			<div
+				bind:this={container}
+				role="group"
+				aria-label={label}
+				aria-describedby={editable ? 'cara-peta' : undefined}
+				class={[
+					'isolate w-full rounded-2xl bg-divider',
+					editable ? 'h-[380px]' : 'min-h-56 flex-1 md:min-h-40'
+				]}
+			></div>
+			{#if editable && map}
+				<svg
+					viewBox="0 0 48 48"
+					class="pointer-events-none absolute top-1/2 left-1/2 size-12 -translate-1/2"
+					fill="none"
+					stroke-linecap="round"
+					aria-hidden="true"
+				>
+					<path d="M24 4v14M24 30v14M4 24h14M30 24h14" stroke="#14241a" stroke-width="7" />
+					<path d="M24 4v14M24 30v14M4 24h14M30 24h14" stroke="#fff" stroke-width="3" />
+				</svg>
+			{/if}
+		</div>
+	{/if}
 	{#if problem}<p role="status" class="font-semibold text-danger">{problem}</p>{/if}
 	{#if editable}
 		<p id="cara-peta" class="sr-only">

@@ -2,6 +2,8 @@
 	import { resolve } from '$app/paths';
 	import AiPoll from '#lib/components/AiPoll.svelte';
 	import AiState from '#lib/components/AiState.svelte';
+	import DeviceCard from '#lib/components/DeviceCard.svelte';
+	import DevicePoll from '#lib/components/DevicePoll.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import LineChart from '#lib/components/LineChart.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
@@ -29,6 +31,7 @@
 	} from '#lib/condition.ts';
 	import { kalimatHujan, type HujanDesa } from '#lib/cuaca.ts';
 	import { formatDate } from '#lib/date.ts';
+	import { lampOf } from '#lib/device.ts';
 	import { cornersOf, formatArea } from '#lib/geo.ts';
 	import { STATUS_LOOKS } from '#lib/looks.ts';
 	import { Marks } from '#lib/marks.svelte.ts';
@@ -59,6 +62,18 @@
 	);
 	const recordable = $derived(canRecord(plot, data.period, data.today));
 	const id = $derived({ id: plot.id });
+	const devices = $derived(data.devices ?? []);
+	let now = $derived(data.now);
+	const todays = $derived(data.conditions.find(({ input_date }) => input_date === data.today));
+	/** Angka alat hanya bisa dicatat sekali sehari; sesudahnya server yang memperbaruinya. */
+	const fromDevice = $derived(
+		recordable && !todays && devices.some(({ usable }) => usable) ? '?alat=1' : ''
+	);
+	/** Nama alat asal angka catatan terakhir. */
+	const source = $derived(
+		latest?.device_node_id &&
+			(devices.find((device) => device.id === latest.device_node_id)?.name ?? 'alat')
+	);
 	// svelte-ignore state_referenced_locally
 	const marks = new Marks(data.userId);
 	const isMarked = (item: string) => marks.get(item) !== undefined;
@@ -100,6 +115,7 @@
 <svelte:head><title>{plot.name} · Loratani</title></svelte:head>
 
 <AiPoll active={data.waiting} />
+<DevicePoll active={devices.length > 0} bind:now />
 <PageHeader back={resolve(`/(app)?musim=${data.period.id}`)} backLabel="Beranda" />
 
 <!--
@@ -147,10 +163,14 @@
 				{/if}
 			</div>
 			{#if recordFirst}
-				<a href={resolve('/(app)/zona/[id]/catat', id)} class="btn-primary">
-					{latest ? 'Catat hasil ukur' : 'Catat kondisi pertama'}
+				<a href={resolve(`/(app)/zona/[id]/catat${fromDevice}`, id)} class="btn-primary">
+					{fromDevice
+						? 'Catat angka dari alat'
+						: latest
+							? 'Catat hasil ukur'
+							: 'Catat kondisi pertama'}
 				</a>
-				{#if !latest}<p>{TOOL_NEEDS}</p>{/if}
+				{#if !latest && !fromDevice}<p>{TOOL_NEEDS}</p>{/if}
 			{/if}
 			<div class="flex flex-wrap gap-2">
 				{#if recordable && !recordFirst}
@@ -177,6 +197,49 @@
 			{#if data.conditions.some(({ recommendations }) => recommendations.length > 0)}
 				<a href={resolve('/(app)/zona/[id]/rekomendasi', id)} class="link self-start">
 					Lihat semua saran sebelumnya
+				</a>
+			{/if}
+		</div>
+		<div id="alat" class="flex scroll-mt-4 flex-col gap-5 empty:hidden">
+			{#each devices as device (device.id)}
+				{@const follows = todays?.device_node_id === device.id}
+				<DeviceCard {device} {now} numbers={!follows}>
+					{#if follows && !device.silent}
+						<p>Angka di "Kondisi tanah" diperbarui sendiri dari alat ini.</p>
+					{/if}
+					<div class="flex flex-wrap items-center gap-x-6">
+						{#if device.usable && fromDevice && !recordFirst}
+							<a href={resolve('/(app)/zona/[id]/catat?alat=1', id)} class="btn-outline">
+								<Icon name="edit" />Catat angka ini
+							</a>
+						{/if}
+						{#if todays}
+							<a
+								href={resolve('/(app)/zona/[id]/catatan/[catatan]', { ...id, catatan: todays.id })}
+								class="link"
+							>
+								Lihat catatan hari ini
+							</a>
+						{/if}
+						<a href={resolve('/(app)/zona/[id]/alat', id)} class="link">Atur alat</a>
+					</div>
+				</DeviceCard>
+			{/each}
+			{#if data.devices && devices.length === 0 && recordable}
+				<a
+					href={resolve('/(app)/zona/[id]/alat', id)}
+					class="flex items-center gap-3.5 card py-4! hover:bg-selected"
+				>
+					<span
+						class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-good-soft text-good-ink"
+					>
+						<Icon name="device" />
+					</span>
+					<span class="min-w-0 flex-1 leading-snug">
+						<b class="block text-lg leading-snug">Sambungkan alat</b>
+						Angka tanah terisi sendiri, tidak perlu diketik.
+					</span>
+					<Icon name="next" class="size-6 text-muted" />
 				</a>
 			{/if}
 		</div>
@@ -208,7 +271,14 @@
 	>
 		<div class="-mx-5 max-md:order-first md:mx-0">
 			<div class="overflow-hidden md:rounded-3xl">
-				<PlotScene ring={shapeOf(plot, 1.8)} {look} {status} ph={latest?.ph} tool={task?.tool} />
+				<PlotScene
+					ring={shapeOf(plot, 1.8)}
+					{look}
+					{status}
+					ph={latest?.ph}
+					tool={task?.tool}
+					lamp={lampOf(data.devices)}
+				/>
 			</div>
 			<p class="px-5 pt-2 text-sm text-muted md:px-1">
 				{#if stage === 'panen'}
@@ -225,7 +295,7 @@
 				<div>
 					<h2 class="text-xl font-bold">Kondisi tanah</h2>
 					<p class="text-sm text-muted">
-						Dari catatan Anda, {ageLabel(latest.input_date, data.today).toLowerCase()}
+						Dari {source ?? 'catatan Anda'}, {ageLabel(latest.input_date, data.today).toLowerCase()}
 					</p>
 				</div>
 				<div class="flex flex-col gap-3">
@@ -297,8 +367,10 @@
 			<p class="text-sm text-muted">
 				{#if stage !== 'panen'}Tinggi padi di gambar mengikuti umur ini.{/if}
 				Air dan lapisan tanahnya hanya contoh.
-				{#if latest && !plot.harvest_date}
-					Jarum alat ukur menunjuk pH yang Anda catat; tidak ada alat yang terpasang di sawah.
+				{#if devices.length > 0}
+					Tiang di gambar menandai alat Anda, bukan letak tepatnya.
+				{:else if latest && !plot.harvest_date}
+					Jarum alat ukur menunjuk pH yang Anda catat; tidak ada alat yang terpasang di petak ini.
 				{/if}
 			</p>
 			<a href={resolve('/(app)/zona/[id]/musim', id)} class="link self-start">

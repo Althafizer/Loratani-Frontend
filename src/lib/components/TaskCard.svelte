@@ -35,13 +35,13 @@
 <!-- Tugas terpenting hari ini: satu gambar besar dan satu-satunya tombol kuning di beranda. -->
 <article
 	class={[
-		'relative overflow-hidden rounded-3xl bg-white shadow-card md:grid md:grid-cols-[1.25fr_1fr] md:items-center md:bg-stage',
+		'relative overflow-hidden rounded-3xl bg-white shadow-card max-md:flex max-md:flex-col md:grid md:grid-cols-[1.25fr_1fr] md:items-center md:bg-stage',
 		stale && 'stale'
 	]}
 >
 	<!-- eslint-disable svelte/no-navigation-without-resolve -- sudah lewat resolve() -->
 	<!-- Gambarnya ikut bisa dipencet; bagi keyboard dan pembaca layar tombolnya sudah cukup. -->
-	<a {href} tabindex="-1" aria-hidden="true" class="block held:invisible">
+	<a {href} tabindex="-1" aria-hidden="true" class="gambar held:invisible">
 		<PlotBlock ring={shapeOf(plot, 2.2)} {look} {status} ph={latest?.ph} tool={task.tool} />
 	</a>
 	<div
@@ -72,20 +72,22 @@
 
 <style>
 	/*
-	 * Di HP gambarnya yang mengalah, supaya tombolnya tetap di atas menu pada layar 740 px dengan
-	 * ukuran huruf apa pun. Yang dikurangkan: jarak dan menu, baris tulisan, dua judul, lalu baris
-	 * tambahan di kartu ini dan di kepala halaman (`--di-atas`).
+	 * Di HP gambarnya yang mengalah, supaya tombolnya tetap di atas menu dengan ukuran huruf apa pun.
+	 * Yang dikurangkan: jarak dan menu, baris tulisan, dua judul, lalu baris tambahan di kartu ini dan
+	 * di kepala halaman (`--di-atas`). Bila sisanya kurang dari 100 px, gambarnya pindah ke bawah
+	 * tombol. `svh`, bukan `dvh`, supaya letaknya tidak berubah saat bilah alamat browser tergulung.
 	 */
 	@media (width < 48rem) {
 		article {
 			--baris: 0rem;
-			--tinggi: max(
-				100px,
-				calc(
-					(100dvh - 262px - 9.8rem - min(10.2rem, 180px) - var(--baris) - var(--di-atas, 0rem)) *
-						1.3
-				)
+			--sisa-layar: calc(
+				(100svh - 262px - 9.8rem - min(10.2rem, 180px) - var(--baris) - var(--di-atas, 0rem)) * 1.3
 			);
+			--tinggi: max(100px, var(--sisa-layar));
+		}
+		/* Browser yang belum mengenal sign() membiarkan gambarnya di atas. */
+		.gambar {
+			order: calc(-1 * sign(var(--sisa-layar) - 100px));
 		}
 		.stale {
 			--baris: 1.9rem;

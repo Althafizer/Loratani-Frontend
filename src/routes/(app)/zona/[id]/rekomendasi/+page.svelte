@@ -1,12 +1,15 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { resolve } from '$app/paths';
 	import AiPoll from '#lib/components/AiPoll.svelte';
 	import Badge from '#lib/components/Badge.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
-	import { freshRecommendations } from '#lib/condition.ts';
+	import { CAUTION, freshRecommendations } from '#lib/condition.ts';
 	import { formatDate } from '#lib/date.ts';
 	import { Marks } from '#lib/marks.svelte.ts';
 	import { advisedNow } from '#lib/plot.ts';
+	import { termNotes } from '#lib/summary.ts';
+	import { toast } from '#lib/toast.svelte.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -39,6 +42,17 @@
 	] as const;
 	let tab = $state<(typeof TABS)[number]['id']>('semua');
 	const shown = $derived(entries.filter(({ status }) => tab === 'semua' || status === tab));
+	let tabs = $state<HTMLElement>();
+
+	/** Tombolnya hilang bersama tandanya, jadi fokus dipindah: ke sarannya, atau ke pilihan di atas. */
+	async function unmark(button: HTMLElement, id: string): Promise<void> {
+		const card = button.closest('article')!;
+		if (!marks.set(id, undefined)) return;
+		toast.success('Tanda dibatalkan');
+		await tick();
+		const next = card.isConnected ? card.querySelector('h2') : tabs?.querySelector('button');
+		next?.focus();
+	}
 </script>
 
 <svelte:head><title>Semua saran {data.zone.name} · Loratani</title></svelte:head>
@@ -48,7 +62,7 @@
 	back={resolve('/(app)/zona/[id]', { id: data.zone.id })}
 	backLabel={data.zone.name}
 	title="Semua saran"
-	subtitle="Saran dibuat AI dan bisa keliru."
+	subtitle="Saran dibuat AI dan bisa keliru. {CAUTION}"
 />
 
 <main class="flex flex-col gap-5 px-5 pt-2 lg:px-0">
@@ -57,7 +71,12 @@
 	{:else if entries.length === 0}
 		<p class="card">Belum ada saran. Catat kondisi petak ini dulu, lalu AI menyusun sarannya.</p>
 	{:else}
-		<div class="grid grid-cols-3 gap-2 lg:w-md" role="group" aria-label="Pilih saran yang tampil">
+		<div
+			bind:this={tabs}
+			class="grid grid-cols-3 gap-2 lg:w-md"
+			role="group"
+			aria-label="Pilih saran yang tampil"
+		>
 			{#each TABS as { id, label } (id)}
 				<button type="button" aria-pressed={tab === id} onclick={() => (tab = id)} class="toggle">
 					{label}
@@ -66,13 +85,17 @@
 		</div>
 		<div class="grid gap-5 md:grid-cols-2 md:items-start lg:gap-7">
 			{#each shown as { id, condition_id, title, description, date, status, mark } (id)}
+				{@const terms = termNotes(description)}
 				<article class="flex flex-col gap-2.5 card">
 					<div class="self-start">
 						<Badge tone={LOOKS[status].tone}>{LOOKS[status].label}</Badge>
 					</div>
-					<h2 class="text-xl leading-snug font-bold break-words">{title}</h2>
+					<h2 tabindex="-1" class="text-xl leading-snug font-bold break-words outline-none">
+						{title}
+					</h2>
 					<p class="text-sm text-muted">Dari pengukuran {formatDate(date)}</p>
 					<p class="break-words whitespace-pre-line">{description}</p>
+					{#if terms}<p class="text-sm text-muted">{terms}</p>{/if}
 					{#if mark?.reason}
 						<p class="rounded-2xl bg-canvas px-4 py-3 break-words">
 							Alasan Anda: {mark.reason}{mark.note ? `. ${mark.note}` : ''}
@@ -89,7 +112,11 @@
 							Lihat catatannya
 						</a>
 						{#if mark}
-							<button type="button" class="link" onclick={() => marks.set(id, undefined)}>
+							<button
+								type="button"
+								class="link"
+								onclick={({ currentTarget }) => unmark(currentTarget, id)}
+							>
 								Batalkan tanda
 							</button>
 						{/if}

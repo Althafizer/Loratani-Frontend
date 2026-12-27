@@ -91,7 +91,7 @@ test('bentuk petak apa pun menghasilkan gambar yang utuh dan di dalam bingkai', 
 		]) {
 			const look = plotLook(item, SEASON, TODAY);
 			const block = plotBlock(shapeOf(item, 2.2), look);
-			const scene = plotScene(shapeOf(item, 1.8), look);
+			const scene = plotScene(shapeOf(item, 1.8), look, 'baik');
 			assert.doesNotMatch(JSON.stringify([block, scene]), BROKEN, name);
 			assert.ok(block.shapes.length < 120, `${name}: ${block.shapes.length} path`);
 			const xs = block.shapes.flatMap(({ d }) =>

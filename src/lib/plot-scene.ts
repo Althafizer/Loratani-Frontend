@@ -19,6 +19,7 @@ import {
 } from './iso.ts';
 import { drawPaddy, plantRows, type PlotLook } from './paddy.ts';
 import { surfaceOf, SURFACE } from './field-scene.ts';
+import { drawMast, type Lamp } from './tools.ts';
 
 export const SCENE_WIDTH = 360;
 /** Ukuran permukaan petak di layar. Sisanya untuk alat ukur di kiri dan benda kerja di kanan. */
@@ -31,8 +32,11 @@ const MUD = 25;
 const BASE = 47;
 const BUND = 7;
 
-/** Satu petak dipotong seperti kue: padi, air, lumpur berakar, dan tanah bawah. */
-export function plotScene(shape: Ring, look: PlotLook) {
+/**
+ * Satu petak dipotong seperti kue: padi, air, lumpur berakar, dan tanah bawah. Dengan `lamp`, tiang
+ * alatnya berdiri di tepi depan dan jarum sensornya terlihat menancap di lumpur.
+ */
+export function plotScene(shape: Ring, look: PlotLook, lamp?: Lamp) {
 	const seen = boundsOf(shape.map((spot) => iso(spot)));
 	const scale = Math.min(SPAN.width / seen.w, SPAN.height / seen.d);
 	const ring = shape.map(([x, y]): Spot => [x * scale, y * scale]);
@@ -209,6 +213,46 @@ export function plotScene(shape: Ring, look: PlotLook) {
 	const plants = drawPaddy(rows, 0, { height: 62 * k, width: 17 * k, large: true }, look);
 	const straw = growth.stage === 'panen' ? strawAt(rows, k) : [];
 
+	const mast: Shape[] = [];
+	if (lamp) {
+		const reach = (i: number) =>
+			isFront[i]
+				? Math.hypot(ring[next(i)][0] - ring[i][0], ring[next(i)][1] - ring[i][1]) *
+					(1 + shadeOf(normals[i]) * 0.2)
+				: 0;
+		const side = ring.reduce((best, _, i) => (reach(i) > reach(best) ? i : best), 0);
+		const [a, b, [nx, ny]] = [ring[side], ring[next(side)], normals[side]];
+		const length = Math.max(60, Math.hypot(b[0] - a[0], b[1] - a[1]));
+		/** Titik di sisi potongan, `along` satuan dari tengahnya; sisi yang pendek merapatkannya. */
+		const onCut = (along: number, z: number): Flat => {
+			const t = 0.5 + along / length;
+			return iso([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], z);
+		};
+		const spot: Spot = [(a[0] + b[0]) / 2 - nx * 11, (a[1] + b[1]) / 2 - ny * 11];
+		const needles = [-6, -3, 0, 3, 6];
+		mast.push(
+			...drawMast(spot, 1, lamp),
+			{
+				d: pathOf([iso(spot, 6), onCut(-13, 3), onCut(-17, -1)], false),
+				stroke: '#23473b',
+				width: 1.6
+			},
+			{
+				d: needles
+					.map((along) => pathOf([onCut(along - 17, -9), onCut(along - 17, -27)], false))
+					.join(''),
+				stroke: '#eef2f0',
+				width: 1.7
+			},
+			{
+				d: pathOf([onCut(-26, 0), onCut(-8, 0), onCut(-8, -10), onCut(-26, -10)]),
+				fill: '#23473b',
+				stroke: '#23473b',
+				width: 1.5
+			}
+		);
+	}
+
 	const from = (seen.left + seen.w / 2) * scale - SCENE_WIDTH / 2;
 	const top = Math.min(
 		...rows.flat().map((spot) => iso(spot)[1] - (growth.height * 66 + 8) * k),
@@ -222,7 +266,7 @@ export function plotScene(shape: Ring, look: PlotLook) {
 		/** Geseran supaya gambar mulai dari (0, 0). */
 		shift: [round(-from), round(-ceiling)] as Flat,
 		height: Math.ceil(bottom - ceiling),
-		shapes: [...ground, ...sheen, ...bund, ...faces, ...plants, ...straw],
+		shapes: [...ground, ...sheen, ...bund, ...faces, ...plants, ...straw, ...mast],
 		/** Pangkal patok papan keadaan, di ujung kiri pematang. */
 		pole: [round(foot[0] - from), round(foot[1] - ceiling)] as Flat
 	};

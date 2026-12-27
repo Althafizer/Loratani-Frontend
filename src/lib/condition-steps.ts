@@ -41,6 +41,11 @@ export const STEPS: { label: string; title: string; fields: string[] }[] = [
 
 export const LAST_STEP = STEPS.length - 1;
 
+/** Yang masih ditanyakan bila tanggal, angka tanah, dan tempat ukurnya sudah pasti dari alat. */
+export const DEVICE_STEPS = STEPS.flatMap(({ fields }, i) =>
+	fields.some((name) => ['input_date', 'ph', 'point'].includes(name)) ? [] : [i]
+);
+
 /** Langkah pertama yang isiannya ditolak; tanpa nama yang dikenal, langkah terakhir. */
 export function stepOf(errors: StepErrors): number {
 	const step = STEPS.findIndex(({ fields }) => fields.some((name) => errors[name]));

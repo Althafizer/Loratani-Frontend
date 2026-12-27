@@ -102,9 +102,15 @@ export function formatNumber(value: number): string {
 	return value.toLocaleString('id-ID', { maximumFractionDigits: 2 });
 }
 
+/** AI menyimpan satu jawaban sebagai beberapa rekomendasi yang waktunya berdekatan. */
+const ANSWER_MS = 3 * 60_000;
+
 /** Rekomendasi yang dibuat setelah catatan terakhir diubah, dari yang pertama dibuat AI. */
 export function freshRecommendations(condition: Condition): Recommendation[] {
-	const since = Date.parse(condition.updated_at);
+	// Catatan dari alat diperbarui server tiap alat mengirim, jadi yang dipakai jawaban terakhir.
+	const since = condition.device_node_id
+		? Math.max(...condition.recommendations.map((item) => Date.parse(item.created_at))) - ANSWER_MS
+		: Date.parse(condition.updated_at);
 	return condition.recommendations
 		.filter(({ created_at }) => Date.parse(created_at) >= since)
 		.sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));

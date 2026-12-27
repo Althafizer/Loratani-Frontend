@@ -13,6 +13,7 @@
 	let { data, form }: PageProps = $props();
 	const zone = $derived(data.zone);
 	const condition = $derived(data.condition);
+	const corners = $derived(cornersOf(zone.geojson_data));
 	const saved = $derived<ConditionFields>({
 		input_date: condition.input_date,
 		phase: condition.phase,
@@ -41,6 +42,14 @@
 	{#if zone.harvest_date}
 		<h1 class="text-3xl font-bold">Ubah catatan</h1>
 		<p class="card">Petak ini sudah dipanen, jadi catatannya tidak bisa diubah.</p>
+	{:else if corners.length === 0}
+		<h1 class="text-3xl font-bold">Ubah catatan</h1>
+		<div class="card">
+			<p>
+				Batas petak ini belum ditandai di peta. Tandai dulu, supaya tempat ukurnya bisa dicocokkan.
+			</p>
+			<a href={resolve('/(app)/zona/[id]/ubah', { id: zone.id })} class="link">Ubah petak</a>
+		</div>
 	{:else}
 		<ConditionForm
 			title="Catatan {zone.name}, {formatDate(condition.input_date)}"
@@ -48,7 +57,7 @@
 			errors={form?.errors}
 			period={data.period}
 			today={data.today}
-			corners={cornersOf(zone.geojson_data)}
+			{corners}
 			draftKey={condition.id}
 			review
 			submit="Simpan perubahan"

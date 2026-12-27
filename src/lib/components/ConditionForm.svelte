@@ -3,6 +3,7 @@
 	import { beforeNavigate } from '$app/navigation';
 	import {
 		checkStep,
+		DEVICE_STEPS,
 		firstBadStep,
 		LAST_STEP,
 		stepOf,
@@ -23,6 +24,7 @@
 		TOOL_NEEDS
 	} from '#lib/condition.ts';
 	import { addDays, formatDate, formatDay, isDate } from '#lib/date.ts';
+	import { typedSoil, type Device } from '#lib/device.ts';
 	import { inPlotWords } from '#lib/plot.ts';
 	import type { Period, Phase, Point, Symptom } from '#lib/types.ts';
 	import Alert from './Alert.svelte';
@@ -40,6 +42,8 @@
 		today,
 		corners,
 		draftKey,
+		device,
+		fromDevice = false,
 		review = false,
 		submit,
 		...rest
@@ -52,17 +56,30 @@
 		corners: Point[];
 		/** Nama simpanan isian yang belum terkirim. */
 		draftKey: string;
+		/** Alat di petak ini yang angkanya boleh dicatat. */
+		device?: Device;
+		/** Langsung memakai angka alat, tanpa ditawarkan dulu. */
+		fromDevice?: boolean;
 		/** Dibuka langsung di ringkasan, untuk mengubah catatan yang sudah ada. */
 		review?: boolean;
 		submit: string;
 		done: string;
 	} = $props();
 
-	const HOME = untrack(() => (review ? LAST_STEP : 0));
-	const untouched = untrack(() => JSON.stringify(values));
+	/** Isian yang sudah pasti bila angkanya dari alat: diukur sekarang, di tengah petak. */
+	const known = untrack(
+		() => device?.soil && { input_date: today, point: values.point, soil: typedSoil(device.soil) }
+	);
+	let automatic = $state(untrack(() => fromDevice && known !== undefined));
+	/** Langkah yang ditanyakan. Sisanya hanya dibuka lewat "Ubah" di ringkasan. */
+	const asked = $derived(automatic ? DEVICE_STEPS : STEPS.map((_, i) => i));
+
+	const initial = untrack(() => ({ ...$state.snapshot(values), ...(automatic && known) }));
+	const HOME = untrack(() => (review ? LAST_STEP : asked[0]));
+	const untouched = JSON.stringify(initial);
 	const storage = untrack(() => `loratani:catatan:${draftKey}`);
 
-	let fields = $state(untrack(() => $state.snapshot(values)));
+	let fields = $state(initial);
 	let step = $state(HOME);
 	/** Satu langkah dibuka dari ringkasan: Lanjut dan Kembali sama-sama pulang ke ringkasan. */
 	let detour = $state(false);
@@ -77,6 +94,12 @@
 		isDate(fields.input_date) ? expectedPhase(fields.input_date, period.end_date) : undefined
 	);
 	const yesterday = $derived(addDays(today, -1));
+	/** Angka yang sudah diubah petani tidak lagi disebut dari alat. */
+	const isFromDevice = $derived(
+		automatic &&
+			fields.input_date === today &&
+			JSON.stringify(fields.soil) === JSON.stringify(known?.soil)
+	);
 	const problems = $derived(stepping ? shown : (errors ?? {}));
 	const soilWrong = $derived(SOIL_FIELDS.some(({ key }) => problems[key]));
 	/** Daun sehat paling atas supaya langsung terlihat; urutan gejala yang dikirim tidak berubah. */
@@ -96,6 +119,9 @@
 			SOIL_FIELDS.filter(({ key }) => soil[key].trim())
 				.map(({ key, label, unit }) =>
 					`${label} ${soil[key]} ${key === 'ph' && ph ? `(${phStatus(ph).label.toLowerCase()})` : unit}`.trim()
+				)
+				.concat(
+					isFromDevice ? `Dari ${device!.name}${device!.simulated ? ' (data simulasi)' : ''}` : []
 				)
 				.join('\n'),
 			String(point) === String(values.point)
@@ -129,9 +155,17 @@
 		const found = checkStep(step, fields, limits);
 		if (Object.keys(found).length > 0) return void open(step, found);
 		const bad = firstBadStep(fields, limits);
-		void open(detour ? (bad < 0 ? LAST_STEP : bad) : step + 1);
+		void open(detour ? (bad < 0 ? LAST_STEP : bad) : asked[asked.indexOf(step) + 1]);
 	}
-	const back = () => void open(detour ? LAST_STEP : step - 1);
+	const back = () => void open(detour ? LAST_STEP : asked[asked.indexOf(step) - 1]);
+	/** Satu ketukan mengisi semua angka, lalu melompat ke yang belum dijawab. */
+	function takeDevice(): void {
+		automatic = true;
+		detour = false;
+		fields = { ...fields, ...known };
+		const bad = firstBadStep(fields, limits);
+		void open(bad < 0 ? LAST_STEP : bad);
+	}
 	function change(target: number, found?: StepErrors): void {
 		detour = true;
 		void open(target, found);
@@ -177,10 +211,11 @@
 	onMount(() => {
 		const draft = readDraft();
 		if (draft) {
-			fields = { ...fields, ...draft.fields };
+			fields = { ...fields, ...draft.fields, ...(automatic && known) };
 			resumed = JSON.stringify(fields) !== untouched;
 			const bad = firstBadStep(fields, limits);
-			step = bad < 0 ? draft.step : Math.min(draft.step, bad);
+			step = bad < 0 ? (automatic ? LAST_STEP : draft.step) : Math.min(draft.step, bad);
+			if (automatic && bad >= 0) step = bad;
 			detour = review && step !== LAST_STEP;
 		}
 		stepping = true;
@@ -215,8 +250,8 @@
 		tabindex="-1"
 		class="float-left w-full text-2xl leading-tight font-bold outline-none lg:text-3xl"
 	>
-		{#if stepping && !review}
-			<span class="sr-only">Langkah {index + 1} dari {STEPS.length}.</span>
+		{#if stepping && !review && asked.includes(index)}
+			<span class="sr-only">Langkah {asked.indexOf(index) + 1} dari {asked.length}.</span>
 		{/if}
 		{#if index < LAST_STEP || !stepping}
 			{STEPS[index].title}
@@ -236,6 +271,24 @@
 			Belum punya alat ukur pH? Minta bantuan penyuluh. Isian Anda tetap tersimpan selama halaman
 			ini belum ditutup.
 		</p>
+	{/if}
+{/snippet}
+
+{#snippet deviceOffer()}
+	{#if stepping && known && !automatic && fields.input_date === today}
+		<div class="flex flex-col gap-3 rounded-3xl bg-good-soft p-4">
+			<p class="leading-snug">
+				<b class="block text-lg">{device!.name} sudah mengukur untuk Anda</b>
+				pH {known.soil.ph}{#if known.soil.humidity}, kelembapan {known.soil
+						.humidity}%{/if}{#if known.soil.temperature}, suhu {known.soil.temperature} °C{/if}{device!
+					.simulated
+					? ' (data simulasi)'
+					: ''}
+			</p>
+			<button type="button" class="btn-outline" onclick={takeDevice}>
+				<Icon name="device" />Pakai angka dari alat
+			</button>
+		</div>
 	{/if}
 {/snippet}
 
@@ -296,17 +349,30 @@
 			<div class="flex flex-col gap-2 lg:max-w-[44rem]">
 				<div class="flex flex-wrap items-baseline justify-between gap-x-4">
 					<h1 class="font-semibold break-words text-muted">{title}</h1>
-					{#if stepping && !review}
-						<p class="font-semibold">Langkah {step + 1} dari {STEPS.length}</p>
+					{#if stepping && !review && asked.includes(step)}
+						<p class="font-semibold">
+							Langkah {asked.indexOf(step) + 1} dari {asked.length}
+						</p>
 					{/if}
 				</div>
 				{#if stepping && !review}
-					<div class="grid grid-cols-7 gap-1.5" aria-hidden="true">
-						{#each STEPS as { label }, i (label)}
-							<span class={['h-2 rounded-full', i <= step ? 'bg-forest' : 'bg-line-strong/60']}
+					<div class="flex gap-1.5" aria-hidden="true">
+						{#each asked as i (i)}
+							<span
+								class={['h-2 flex-1 rounded-full', i <= step ? 'bg-forest' : 'bg-line-strong/60']}
 							></span>
 						{/each}
 					</div>
+				{/if}
+				{#if isFromDevice && step === asked[0] && !detour}
+					<p class="mt-1 flex items-center gap-3 rounded-2xl bg-good-soft px-4 py-3 leading-snug">
+						<Icon name="check" />
+						<span>
+							Angka tanah sudah diambil dari {device!.name}{device!.simulated
+								? ' (data simulasi)'
+								: ''}. Tinggal lihat padinya.
+						</span>
+					</p>
 				{/if}
 			</div>
 
@@ -315,7 +381,8 @@
 				class="flex flex-1 flex-col gap-10 lg:col-start-1 lg:max-w-[44rem] lg:flex-none"
 			>
 				<fieldset hidden={stepping && step !== 0} class="flex flex-col gap-4">
-					{@render question(0, review ? undefined : TOOL_NEEDS)}
+					{@render question(0, review || known ? undefined : TOOL_NEEDS)}
+					{@render deviceOffer()}
 					{@render problem('input_date')}
 					{#if stepping}
 						<div class="grid grid-cols-2 gap-2">
@@ -445,6 +512,7 @@
 
 				<fieldset hidden={stepping && step !== 4} class="flex flex-col gap-4">
 					{@render question(4, 'Tulis angkanya seperti yang terlihat di alat.')}
+					{@render deviceOffer()}
 					{#if soilWrong}{@render toolHelp()}{/if}
 					<div class="grid gap-x-10 gap-y-2 sm:grid-cols-2">
 						{#each SOIL_FIELDS as { key, label, unit, optional } (key)}
@@ -519,6 +587,10 @@
 							class="w-full rounded-2xl border-2 border-control bg-white px-4 py-3"
 							bind:value={fields.notes}></textarea>
 					</label>
+					{#if stepping && isFromDevice}
+						<input type="hidden" name="device_node_id" value={device!.id} />
+						<p>Sesudah ini angka tanah petak ini diperbarui sendiri dari alat.</p>
+					{/if}
 					<p>Sesudah disimpan, AI menyusun saran dari catatan ini.</p>
 				</fieldset>
 			</div>
