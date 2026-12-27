@@ -170,3 +170,56 @@
 	color: white;
 	font: 600 15px var(--font-sans);
 }
+
+/* Pindah halaman: isinya memudar, menunya diam di tempat. */
+.main-menu {
+	view-transition-name: main-menu;
+}
+::view-transition-group(main-menu) {
+	animation: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 180ms;
+}
+
+/*
+ * Tanda menunggu hanya muncul bila datanya lebih lama dari seperempat detik: ikon menu yang ditekan
+ * menjadi cincin berputar dan isi lama meredup. Perpindahan yang cepat tidak berkedip.
+ */
+#isi {
+	transition: opacity 150ms;
+}
+#isi[aria-busy] {
+	opacity: 0.5;
+	transition: opacity 200ms 250ms;
+}
+@media (prefers-reduced-motion: no-preference) {
+	[data-busy] > svg {
+		animation: busy-show 150ms 250ms reverse both;
+	}
+	[data-busy]::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		width: 20px;
+		height: 20px;
+		margin: auto;
+		border: 2.5px solid currentColor;
+		border-right-color: transparent;
+		border-radius: 50%;
+		animation:
+			busy-show 150ms 250ms both,
+			busy-spin 700ms linear infinite;
+	}
+}
+@keyframes busy-show {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes busy-spin {
+	to {
+		rotate: 1turn;
+	}
+}

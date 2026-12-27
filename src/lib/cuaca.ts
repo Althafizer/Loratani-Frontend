@@ -15,7 +15,7 @@ import { REGION_LEVELS, type Region, type RegionNames } from './region.ts';
 
 const JAM_MS = 3_600_000;
 /** Untuk seluruh rangkaian permintaan (empat daftar wilayah lalu BMKG), bukan untuk masing-masing. */
-const BATAS_WAKTU_MS = 12_000;
+const BATAS_WAKTU_MS = 25_000;
 /**
  * Lewat dari ini halaman memberi tanda bahwa prakiraannya sudah lama. BMKG membuat prakiraan tiap
  * 12 jam dan menerbitkannya belakangan, jadi umur 12 jam masih wajar untuk data terbaru.
@@ -275,6 +275,7 @@ export function prakiraanZona(zona: RegionNames, kini = Date.now()): Promise<Pra
 	const lama = ingatan.get(kunci);
 	if (lama && kini - lama.saat < JAM_MS) return lama.janji;
 	const janji = ambil(zona, kunci).catch((err: unknown) => {
+		console.error('Prakiraan hujan gagal', err);
 		if (!lama) {
 			ingatan.delete(kunci);
 			throw err;

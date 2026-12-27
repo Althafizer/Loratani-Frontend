@@ -246,21 +246,6 @@
 		{#if !plot.harvest_date}
 			<PrakiraanHujan zones={[plot]} onprakiraan={setRain} />
 		{/if}
-		{#if latest}
-			<section class="flex flex-col gap-3 card max-md:order-1">
-				<h2 class="text-xl font-bold">pH (keasaman tanah) sejak tanam</h2>
-				<LineChart
-					points={phSeries}
-					from={[data.period.start_date, phSeries[0].date].sort()[0]}
-					to={[plot.harvest_date ?? data.today, phSeries.at(-1)!.date].sort()[1]}
-					label="pH tanah"
-					ideal={PH_IDEAL}
-				/>
-				<a href={resolve('/(app)/zona/[id]/riwayat', id)} class="link self-start">
-					Lihat semua catatan tanah
-				</a>
-			</section>
-		{/if}
 	</div>
 	<div
 		bind:clientHeight={soilHeight}
@@ -335,6 +320,21 @@
 				{/if}
 			</section>
 		{/if}
+		{#if latest}
+			<section class="flex flex-col gap-3 card max-md:order-1">
+				<h2 class="text-xl font-bold">pH (keasaman tanah) sejak tanam</h2>
+				<LineChart
+					points={phSeries}
+					from={[data.period.start_date, phSeries[0].date].sort()[0]}
+					to={[plot.harvest_date ?? data.today, phSeries.at(-1)!.date].sort()[1]}
+					label="pH tanah"
+					ideal={PH_IDEAL}
+				/>
+				<a href={resolve('/(app)/zona/[id]/riwayat', id)} class="link self-start">
+					Lihat semua catatan tanah
+				</a>
+			</section>
+		{/if}
 		<section class="flex flex-col gap-3 card max-md:order-2">
 			<h2 class="text-xl font-bold">Umur tanaman</h2>
 			<PlantAge start={data.period.start_date} harvest={plot.harvest_date} today={data.today} />
@@ -380,7 +380,7 @@
 	</div>
 	<section
 		class={[
-			'flex flex-col gap-3 card max-md:order-3 md:row-start-2',
+			'flex flex-col gap-3 card max-md:order-3 md:row-start-2 md:self-start',
 			{ kiri: 'md:col-start-1', kanan: 'md:col-start-2', bawah: 'md:col-span-2' }[mapPlace]
 		]}
 	>

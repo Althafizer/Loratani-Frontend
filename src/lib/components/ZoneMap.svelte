@@ -148,7 +148,7 @@
 	}
 </script>
 
-<div class={['flex flex-col gap-3', !editable && 'flex-1']}>
+<div class="flex flex-col gap-3">
 	{#if editable}
 		<p>
 			{#if zoom < MIN_DRAW_ZOOM}
@@ -165,7 +165,7 @@
 		<p>Batas petak ini belum ditandai di peta.</p>
 	{:else}
 		<!-- `isolate` menahan z-index Leaflet agar tidak menutupi menu bawah. -->
-		<div class={['relative flex flex-col', !editable && 'flex-1']}>
+		<div class="relative">
 			<div
 				bind:this={container}
 				role="group"
@@ -173,7 +173,7 @@
 				aria-describedby={editable ? 'cara-peta' : undefined}
 				class={[
 					'isolate w-full rounded-2xl bg-divider',
-					editable ? 'h-[380px]' : 'min-h-56 flex-1 md:min-h-40'
+					editable ? 'h-[380px]' : 'aspect-[4/3] max-h-96'
 				]}
 			></div>
 			{#if editable && map}
