@@ -4,6 +4,9 @@ import { serverProblem } from '#lib/server/messages.ts';
 import { getRegions, isParentCode, isRegionLevel } from '#lib/server/region.ts';
 import type { RequestHandler } from './$types';
 
+/** Endpoint tidak mewarisi setelan dari `+layout.server.ts`. */
+export { config } from '../../../+layout.server.ts';
+
 /** Daftar wilayah untuk pilihan lokasi zona. `induk` adalah kode wilayah di atasnya. */
 export const GET: RequestHandler = async (event) => {
 	const level = event.params.tingkat;
