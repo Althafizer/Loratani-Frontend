@@ -9,7 +9,7 @@ let offer = $state.raw<InstallPrompt>();
 
 if (browser) {
 	window.addEventListener('beforeinstallprompt', (event) => {
-		// Tawarannya ditahan, supaya muncul saat tombol di halaman Akun ditekan.
+		// Tawarannya ditahan, supaya muncul saat tombol Pasang di kartu tawaran atau halaman Akun ditekan.
 		event.preventDefault();
 		offer = event as InstallPrompt;
 	});
