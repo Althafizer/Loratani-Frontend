@@ -3,6 +3,7 @@
 	import { navigating, page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import Icon from '#lib/components/Icon.svelte';
+	import InstallPrompt from '#lib/components/InstallPrompt.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import { openSeason } from '#lib/links.ts';
 	import { SAWAH_3D } from '#lib/sawah3d.ts';
@@ -158,3 +159,5 @@
 		{@render children()}
 	</div>
 </div>
+<!-- Selama mencatat tidak mengganggu, dan di Akun sudah ada kartunya sendiri. -->
+{#if !recording && page.route.id !== '/(app)/akun'}<InstallPrompt />{/if}
